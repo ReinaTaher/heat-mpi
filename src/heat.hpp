@@ -66,12 +66,39 @@ inline double stencil(double c, double w, double e, double s, double n, double r
     return c + r * ((((w + e) + s) + n) - 4.0 * c);
 }
 
+// Update nodes i in [i_lo, i_hi], j in [j_lo, j_hi] of a local array with row
+// length nx. Used by every decomposition so they all execute the same arithmetic.
+inline void update_region(const double* uo, double* un, int nx,
+                          int i_lo, int i_hi, int j_lo, int j_hi, double r) {
+    for (int j = j_lo; j <= j_hi; ++j) {
+        const double* c = uo + idx(0, j, nx);  // row j
+        const double* s = c - nx;              // row j-1 (south)
+        const double* n = c + nx;              // row j+1 (north)
+        double* o = un + idx(0, j, nx);
+        for (int i = i_lo; i <= i_hi; ++i)
+            o[i] = stencil(c[i], c[i - 1], c[i + 1], s[i], n[i], r);
+    }
+}
+
+// Split n items among P parts as evenly as possible: the first n % P parts get
+// one extra. Part k gets [start, start+count) (0-based).
+inline void split(int n, int P, int k, int& start, int& count) {
+    const int base = n / P, extra = n % P;
+    count = base + (k < extra ? 1 : 0);
+    start = k * base + (k < extra ? k : extra);
+}
+
 // ---------------------------------------------------------------- results
 struct Result {
     std::vector<double> field;  // full (N+1)^2 grid, valid on rank 0 only
     double t_total = 0, t_comp = 0, t_comm = 0;  // seconds (max over ranks)
+    int px = 1, py = 1;         // process grid (blocks)
 };
 
 Result solve_serial(const Params& p);
+#ifdef HEAT_USE_MPI
+Result solve_strips(const Params& p);
+Result solve_blocks(const Params& p);
+#endif
 
 void write_field(const std::string& path, const std::vector<double>& u);

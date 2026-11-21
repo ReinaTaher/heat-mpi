@@ -1,0 +1,4 @@
+# Copy to `hosts` and use your own Tailscale hostnames; slots = vCPUs of each VM.
+heat-alice slots=2
+heat-bob   slots=2
+heat-carol slots=2

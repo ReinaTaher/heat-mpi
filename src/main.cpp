@@ -30,7 +30,11 @@ int main(int argc, char** argv) {
             if (size != 1) throw std::runtime_error("--decomp serial must run with P=1");
             res = solve_serial(p);
         } else {
-            throw std::runtime_error("--decomp " + p.decomp + " not implemented yet");
+#ifdef HEAT_USE_MPI
+            res = (p.decomp == "strips") ? solve_strips(p) : solve_blocks(p);
+#else
+            throw std::runtime_error("this build has no MPI: only --decomp serial");
+#endif
         }
 
         if (rank == 0) {
@@ -40,6 +44,7 @@ int main(int argc, char** argv) {
                         "t_total=%.6f t_comp=%.6f t_comm=%.6f",
                         p.cas.c_str(), p.decomp.c_str(), size, p.N, p.r, p.dt, p.nsteps,
                         p.nsteps * p.dt, res.t_total, res.t_comp, res.t_comm);
+            if (p.decomp == "blocks") std::printf(" Px=%d Py=%d", res.px, res.py);
             if (p.cas == "V") {
                 const int N = p.N, nx = N + 1;
                 const double t = p.nsteps * p.dt;

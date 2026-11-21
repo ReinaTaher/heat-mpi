@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Part 4: all performance runs. Appends tagged summary lines to results/perf/raw.txt.
+# Usage (on one VM, all VMs up, nothing else running):
+#   HOSTFILE=hosts HOSTS="heat-a heat-b heat-c" SLOTS=6 scripts/perf_runs.sh
+# Optional: EXPS="baseline strong weak"  REPS=3  STEPS=500  R=0.24
+#           NS_BASE="512 1024 2048 4096 8192"  NS_STRONG="512 2048 8192"  WEAK_N0=1024
+set -euo pipefail
+cd "$(dirname "$0")/.."
+source scripts/mpi_env.sh
+: "${HOSTS:?set HOSTS (VM hostnames)}"; : "${SLOTS:?set SLOTS (total slots in hostfile)}"
+EXPS=${EXPS:-"baseline strong weak"}
+REPS=${REPS:-3}; STEPS=${STEPS:-500}; R=${R:-0.24}
+NS_BASE=${NS_BASE:-"512 1024 2048 4096 8192"}
+NS_STRONG=${NS_STRONG:-"512 2048 8192"}
+WEAK_N0=${WEAK_N0:-1024}
+OUT=results/perf/raw.txt
+mkdir -p results/perf
+echo "# $(date "+%F %T") HOSTS=$HOSTS SLOTS=$SLOTS STEPS=$STEPS R=$R" >> $OUT
+
+run() {  # run "<tags>" "<mpirun args>" "<heat args>"
+  local tags="$1" margs="$2" hargs="$3" line
+  line=$($MPIRUN $margs ./heat --case 2 --r $R --steps $STEPS $hargs) || { echo "FAILED: $tags $margs $hargs" >&2; return 0; }
+  echo "$tags $line" | tee -a $OUT
+}
+
+for e in $EXPS; do case $e in
+baseline)  # serial time per step and per node on each VM
+  for h in $HOSTS; do for N in $NS_BASE; do for k in $(seq $REPS); do
+    run "exp=baseline host=$h rep=$k" "--host $h -np 1" "--N $N --decomp serial"
+  done; done; done ;;
+strong)    # fixed N, P = 1..SLOTS, two placements
+  for N in $NS_STRONG; do for map in node slot; do for P in $(seq 1 $SLOTS); do
+    for d in strips blocks; do for k in $(seq $REPS); do
+      run "exp=strong map=$map rep=$k" "-np $P --map-by $map" "--N $N --decomp $d"
+    done; done
+  done; done; done ;;
+weak)      # ~WEAK_N0^2 nodes per process
+  for P in $(seq 1 $SLOTS); do
+    N=$(python3 -c "import math; print(round($WEAK_N0*math.sqrt($P)))")
+    for d in strips blocks; do for k in $(seq $REPS); do
+      run "exp=weak map=node rep=$k" "-np $P --map-by node" "--N $N --decomp $d"
+    done; done
+  done ;;
+esac; done
