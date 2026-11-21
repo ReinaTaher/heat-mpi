@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Heat MPI Report</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+<style>
+  body { font-family: Georgia, "Times New Roman", serif; max-width: 820px; margin: 24px auto; padding: 0 16px; line-height: 1.4; font-size: 10.5pt; color: #111; background: #fff; }
+  h1 { font-size: 19pt; margin-bottom: 2px; }
+  h2 { font-size: 13.5pt; border-bottom: 1px solid #999; margin-top: 22px; }
+  h3 { font-size: 11pt; margin: 14px 0 4px; }
+  table { border-collapse: collapse; margin: 6px 0; font-size: 9.5pt; }
+  td, th { border: 1px solid #aaa; padding: 2px 7px; text-align: right; }
+  img { max-width: 100%; display: block; margin: 6px auto; }
+  .half { width: 55%; }
+  .todo { background: #fff3a0; padding: 0 3px; }
+  pre, code { font-size: 9pt; }
+  pre { background: #f4f4f4; padding: 6px; }
+  @media print { h2, h3 { page-break-after: avoid; } img, table { page-break-inside: avoid; } }
+</style>
+</head>
+<body>
+<h1>Parallel 2D Heat Diffusion with MPI over Tailscale</h1>
+<p>Parallel Programming — ESIB, Semester 5 — Team: <span class="todo">Name 1, Name 2, Name 3</span> — Repository: <span class="todo">GitHub URL</span></p>
+
+<h2>(a) Our cluster</h2>
+<table>
+<tr><th>VM</th><th>Owner</th><th>Host CPU</th><th>Arch</th><th>vCPUs</th><th>RAM</th><th>Hypervisor</th><th>Network</th></tr>
+<tr><td>heat-<span class="todo">a</span></td><td class="todo">—</td><td class="todo">Apple M? </td><td>ARM64</td><td>2</td><td>4 GB</td><td>Multipass</td><td class="todo">Wi-Fi / wired</td></tr>
+<tr><td>heat-<span class="todo">b</span></td><td class="todo">—</td><td class="todo">—</td><td class="todo">x86-64</td><td>2</td><td>4 GB</td><td class="todo">—</td><td class="todo">—</td></tr>
+<tr><td>heat-<span class="todo">c</span></td><td class="todo">—</td><td class="todo">—</td><td class="todo">x86-64</td><td>2</td><td>4 GB</td><td class="todo">—</td><td class="todo">—</td></tr>
+</table>
+<p>All VMs: Ubuntu Server 24.04 LTS, Open MPI <span class="todo">4.1.6</span> (same version everywhere), user <code>mpi</code>, code at <code>~/heat-mpi</code>, built locally on each VM with <code>-O3 -ffp-contract=off</code>. The VMs are joined by Tailscale; MPI is restricted to the <code>tailscale0</code> interface (<code>--mca oob_tcp_if_include tailscale0 --mca btl_tcp_if_include tailscale0 --mca btl tcp,self</code>) because the NAT addresses of the VMs are not reachable from the other machines.
+<span class="todo">If architectures are mixed: say so here and note that nodes of different speeds affect load balance.</span></p>
+
+<h3>Latency and bandwidth (ping-pong, $t_{msg}(m)=t_s+m\,t_w$)</h3>
+<p>Rank 0 sends $m$ bytes ($8$ B … $16$ MiB) to rank 1, which returns them; one-way time = half the average round trip. $t_s$ = median of the one-way times for $m\le64$ B; $t_w$ = least-squares slope for $m\ge1$ MiB (<code>scripts/pingpong_all.sh</code>, <code>scripts/fit_pingpong.py</code>).</p>
+<p class="todo">Paste results/pingpong_table.txt here as a table: pair | direct/DERP | t_s [µs] | bandwidth [MB/s]</p>
+<img class="half" src="../results/pingpong.png" alt="ping-pong plot (run pingpong_all.sh)">
+<p class="todo">Comment: same-VM t_s ~ µs vs cross-VM ~ ms (1000× worse); relayed (DERP) pairs much slower; bandwidth limited by Wi-Fi/home uplink and WireGuard encryption.</p>
+
+<h2>(b) Numerical method</h2>
+<p>We solve $u_t=\alpha\nabla^2u$ on $[0,1]^2$, $\alpha=1$, $h=1/N$, with forward Euler in time and the 5-point Laplacian in space (Tasks 3.4, 5.2):
+$$u^{n+1}_{i,j}=u^n_{i,j}+r\left(u^n_{i-1,j}+u^n_{i+1,j}+u^n_{i,j-1}+u^n_{i,j+1}-4u^n_{i,j}\right),\qquad r=\frac{\alpha\Delta t}{h^2}.$$
+Local truncation error $O(\Delta t)+O(h^2)$ (Task 5.5). Von Neumann analysis (Task 6.3) gives $G=1-4r\sin^2\frac\theta2-4r\sin^2\frac\varphi2$; the worst (checkerboard) mode has $G=1-8r$, hence the stability condition $\boxed{r\le1/4}$, which the program enforces (it refuses to run and explains why). With <code>--T</code>, $\Delta t=T/\lceil T/(r h^2)\rceil$ so that $T/\Delta t$ is an integer and $r$ is not exceeded. Breaking the bound by 5% ($r=0.2625$) produces exactly that checkerboard, growing from the corners by a factor 1.1 per step (Task 6.7, figure in the solutions PDF).</p>
+<p><b>Implementation.</b> C++17; grid in one contiguous <code>std::vector&lt;double&gt;</code>, accessed through a single <code>idx(i,j,nx)</code>; two time levels swapped with <code>std::swap</code> (no copy); boundary values set once in both arrays and never updated. The update is a single inline function <code>stencil()</code> with a fixed order of operations, used by every version, so all versions perform identical floating-point operations. Timing (<code>steady_clock</code> / <code>MPI_Wtime</code>) covers the time-stepping loop only.</p>
+<h3>Convergence study (Task 7.2: test V, $T=0.05$, $r=0.2$)</h3>
+<table><tr><th>N</th><th>h</th><th>steps</th><th>‖e‖∞</th><th>‖e‖₂,ₕ</th><th>p_obs</th></tr>
+<tr><td>16</td><td>0.0625</td><td>64</td><td>1.663e-3</td><td>8.317e-4</td><td>—</td></tr>
+<tr><td>32</td><td>0.03125</td><td>256</td><td>4.142e-4</td><td>2.071e-4</td><td>2.006</td></tr>
+<tr><td>64</td><td>0.015625</td><td>1024</td><td>1.034e-4</td><td>5.172e-5</td><td>2.001</td></tr>
+<tr><td>128</td><td>0.0078125</td><td>4096</td><td>2.585e-5</td><td>1.293e-5</td><td>2.000</td></tr>
+<tr><td>256</td><td>0.00390625</td><td>16384</td><td>6.463e-6</td><td>3.232e-6</td><td>2.000</td></tr></table>
+<img class="half" src="../results/convergence.png">
+<p>The observed order converges to 2 in both norms, as predicted (with $r$ fixed, $\Delta t\propto h^2$, so $O(\Delta t)+O(h^2)=O(h^2)$, Task 7.1).</p>
+
+<h2>(c) Parallel design and testing</h2>
+<img src="decomp.png">
+<h3>1D strips (<code>src/strips.cpp</code>)</h3>
+<p>The $N-1$ interior rows are split as evenly as possible (<code>split()</code>: the first $(N-1)\bmod P$ ranks get one extra row); rank 0 owns the bottom strip. Each rank stores $n_{loc}+2$ rows of $N+1$ values: its own rows plus one ghost row below and above; for ranks 0 and $P-1$ the outer ghost row is the plate boundary row. Initial values are computed from <em>global</em> indices, so every rank's data is identical to the corresponding part of the serial grid. Each step, two <code>MPI_Sendrecv</code> calls (top row → up / bottom ghost ← down, then bottom row → down / top ghost ← up) send each row as one message of $N+1$ contiguous doubles directly from the array. Neighbours outside the plate are <code>MPI_PROC_NULL</code>, so all ranks run the same code. Rank 0 assembles the field with <code>MPI_Gatherv</code>. Exchange and computation are timed separately and reduced with <code>MPI_MAX</code>.</p>
+<p><b>Deadlock.</b> If every rank first calls a blocking <code>MPI_Send</code> to its upper neighbour and then <code>MPI_Recv</code>, correctness depends on buffering: small messages are sent "eagerly" (copied into a system buffer, <code>MPI_Send</code> returns at once), but above the eager limit (tens of KB in Open MPI's TCP transport) <code>MPI_Send</code> uses a rendezvous protocol and blocks until the matching receive is posted. Every rank is then blocked in <code>MPI_Send</code> and nobody reaches <code>MPI_Recv</code> — a circular wait: it works for small $N$ and hangs for large $N$. <code>MPI_Sendrecv</code> lets the library progress the send and the receive together (internally non-blocking), so no rank waits for another before posting its receive; with <code>MPI_PROC_NULL</code> at the ends the chain always completes.</p>
+<h3>2D blocks (<code>src/blocks.cpp</code>)</h3>
+<p><code>MPI_Dims_create(P,2)</code> chooses $P_y\times P_x$ (dimension 0 = $y$), <code>MPI_Cart_create</code> (non-periodic) builds the grid and <code>MPI_Cart_shift</code> gives the four neighbours, automatically <code>MPI_PROC_NULL</code> at the plate edges. Rows and columns are split with the same <code>split()</code>. Each block has one ghost layer on all four sides. Rows are contiguous and sent directly; columns are strided and sent with a derived datatype <code>MPI_Type_vector(nyl, 1, lnx, MPI_DOUBLE)</code> — no manual packing. Four <code>MPI_Sendrecv</code> per step. Output: each rank packs its block, <code>MPI_Gatherv</code> to rank 0, which places each block using the rank's Cartesian coordinates.</p>
+<p><b>Corner ghosts.</b> The 5-point stencil of node $(i,j)$ uses only $(i\pm1,j)$ and $(i,j\pm1)$ — never a diagonal neighbour — so a block's corner ghost values are never read. A 9-point stencil (e.g. the compact fourth-order Laplacian, or any stencil with mixed derivatives $u_{xy}$) uses diagonal neighbours and would need them (e.g. by exchanging rows including the ghost columns after the column exchange).</p>
+<h3>Correctness testing</h3>
+<p>Debugging first on tiny grids (Case 2, $N=8$, $P=2$ and the uneven $P=3$). Then <code>scripts/check_correctness.sh</code> runs Cases 1, 2 and V for $N\in\{8,9,64,101,256\}$ (including $N-1$ not divisible by $P$, and $P=N-1$), strips and blocks, $P=1\ldots8$, and compares each output file with the serial one using <code>cmp</code>. Result on one machine: <b>234/234 bit-for-bit identical</b>. On the cluster: <span class="todo">X/X identical (results/correctness_cluster.txt) — if x86 and ARM are mixed: bit-for-bit with all processes on one architecture; largest difference on the mixed cluster = ... (should be 0 thanks to -ffp-contract=off)</span>.</p>
+
+<h2>(d) Performance</h2>
+<p>All runs: Case 2, $r=0.24$, 500 steps, median of 3 repetitions (spread in <code>results/perf/summary.txt</code>), laptops plugged in, nothing else running, ≤ 1 process per vCPU. <span class="todo">Note which machines were on Wi-Fi.</span> Scripts: <code>scripts/perf_runs.sh</code>, analysis <code>scripts/analyze_perf.py</code>; raw output in <code>results/perf/raw.txt</code>.</p>
+<h3>Single-node baseline</h3>
+<p class="todo">Table from summary.txt: per VM, N = 512…8192: time per step and per node (ns). Comment: per-node time grows once the two arrays (2·8·N² B) no longer fit in cache (N=512: 4 MB; N=2048: 64 MB).</p>
+<h3>Performance model</h3>
+<p>Time per step for $P$ processes (Task 8.2), with $t_c$ = measured time per node update on the <em>slowest</em> VM (all ranks wait for it at each exchange) and $t_s$, $t_w$ from the ping-pong of the worst pair:
+$$T_{\text{strips}}(N,P)=\frac{(N-1)^2}{P}t_c+2\,(t_s+8(N+1)\,t_w),\qquad T_{\text{blocks}}(N,P)=\frac{(N-1)^2}{P}t_c+2\left(t_s+\frac{8(N-1)}{P_x}t_w\right)+2\left(t_s+\frac{8(N-1)}{P_y}t_w\right)$$
+($t_w$ per byte; the column/row terms vanish when $P_x$ or $P_y$ is 1; same-VM parameters are used when all ranks share one VM). Communication costs at least $2t_s$ per step whatever $N$, while computation shrinks as $1/P$.</p>
+<h3>Strong scaling</h3>
+<img src="../results/perf/strong_N512.png" alt="(run perf_runs.sh + analyze_perf.py)">
+<img src="../results/perf/strong_N2048.png" alt="">
+<img src="../results/perf/strong_N8192.png" alt="">
+<p class="todo">Comment per N: N=512 slower on several machines (comm share ~90%+), map-by slot better than map-by node for P ≤ slots of one VM (same-VM messages), N=8192 closest to ideal. Compare with the gray model lines.</p>
+<h3>Weak scaling</h3>
+<img class="half" src="../results/perf/weak.png" alt="">
+<p class="todo">Comment: ideal = flat; jump from P=1 to P=2 when the first cross-VM message appears (~2 t_s per step), then roughly flat.</p>
+
+<h3>Answers to the questions of Parts 3 and 4</h3>
+<p><b>Strips or blocks? (prediction, then check).</b> <span class="todo">Paste the "Model: strips vs blocks" table from summary.txt (P = 4, 8; N = 512, 2048, 8192).</span> Over Tailscale $t_s$ is so large that the message <em>count</em> dominates: strips (2 messages) are predicted faster than blocks (4 messages) except for large $N$ and $P$ where the smaller block perimeter wins. <span class="todo">Measured: ... (agree / disagree, why).</span></p>
+<p><b>When does spreading across machines pay off?</b> <span class="todo">Model crossover (summary.txt): N ≥ ...; measured: N ≥ ...</span></p>
+<p><b>Where model and measurement disagree.</b> <span class="todo">Candidates: DERP-relayed pairs; Wi-Fi jitter (spread of repetitions); a slower VM holding everybody back; cache effects (t_c depends on the local block size: smaller blocks fit in cache → superlinear compute, model uses t_c(N) of the full grid); ARM vs x86 speed difference; Sendrecv of the two directions not fully overlapped.</span></p>
+<p><b>A real cluster ($t_s\approx1\,\mu$s).</b> With $t_s=1\,\mu$s and 10 GB/s the model predicts speed-ups close to ideal already for $N=512$ (<span class="todo">values from summary.txt: e.g. S(8) ≈ 6.8 at N = 512, ≈ 8 at N ≥ 2048</span>), and a crossover at very small grids ($N\approx$ <span class="todo">…</span>), versus $N\approx$ <span class="todo">…</span> over Tailscale.</p>
+<p><b>Advice for running this simulation over Tailscale.</b> Only distribute large grids (N beyond the crossover, where computation per step ≫ $2t_s$); prefer strips (fewer messages) unless $N$ and $P$ are large; fill each VM first (<code>--map-by slot</code>) so most neighbours communicate in memory; make sure all pairs are <em>direct</em> (not DERP) and use wired connections; keep machines of similar speed or balance the load; and consider whether a single machine (or GPU) is simply faster.</p>
+
+<h2>(f) Who did what</h2>
+<p class="todo">Name 1: cluster setup (Tailscale, SSH), ping-pong measurements, ... &nbsp; Name 2: serial solver, convergence study, strips, ... &nbsp; Name 3: background-notes tasks, blocks, performance study, report ... &nbsp; All members reviewed all code and can explain it. We used Claude Code as an LLM assistant.</p>
+</body>
+</html>
