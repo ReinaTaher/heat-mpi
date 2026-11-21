@@ -28,11 +28,19 @@
 <h2>Chapter 1 — The physical model</h2>
 
 <h3>Task 1.1 (Mean-value formula)</h3>
-<p>With $a=r\cos\varphi$, $b=r\sin\varphi$ and all derivatives at $(x,y)$:
-$$u(x+a,y+b)=u+r\cos\varphi\,u_x+r\sin\varphi\,u_y+\tfrac{r^2}{2}\left(\cos^2\!\varphi\,u_{xx}+2\cos\varphi\sin\varphi\,u_{xy}+\sin^2\!\varphi\,u_{yy}\right)+O(r^3).$$
-Integrate over $[0,2\pi]$ and divide by $2\pi$: $\int\cos\varphi=\int\sin\varphi=\int\cos\varphi\sin\varphi=0$, $\int\cos^2\varphi=\int\sin^2\varphi=\pi$. Hence
-$$\frac1{2\pi}\int_0^{2\pi}u\,d\varphi=u+\frac{r^2}{2}\cdot\frac{\pi(u_{xx}+u_{yy})}{2\pi}+\dots=u+\frac{r^2}{4}\nabla^2u+O(r^4).$$
-The remainder is $O(r^4)$, not $O(r^3)$, because the cubic terms contain odd powers of $\cos\varphi,\sin\varphi$ (e.g. $\cos^3\varphi$, $\cos^2\varphi\sin\varphi$), which integrate to zero.</p>
+<p><b>Step 1 — Taylor expansion.</b> Put $a=r\cos\varphi$, $b=r\sin\varphi$ in the two-variable expansion (all derivatives at $(x,y)$):
+$$u(x+a,y+b)=u+a\,u_x+b\,u_y+\tfrac12\left(a^2u_{xx}+2ab\,u_{xy}+b^2u_{yy}\right)+C_3(a,b)+O(r^4),$$
+where $C_3$ collects the third-order terms $\frac16(a^3u_{xxx}+3a^2b\,u_{xxy}+3ab^2u_{xyy}+b^3u_{yyy})$. Substituting $a,b$:
+$$u(x+r\cos\varphi,y+r\sin\varphi)=u+r\cos\varphi\,u_x+r\sin\varphi\,u_y+\frac{r^2}{2}\left(\cos^2\!\varphi\,u_{xx}+2\cos\varphi\sin\varphi\,u_{xy}+\sin^2\!\varphi\,u_{yy}\right)+C_3+O(r^4).$$
+<b>Step 2 — integrals needed.</b> Over $[0,2\pi]$:
+$\int\!1\,d\varphi=2\pi$, $\int\cos\varphi\,d\varphi=[\sin\varphi]_0^{2\pi}=0$, $\int\sin\varphi\,d\varphi=[-\cos\varphi]_0^{2\pi}=0$,
+$\int\cos\varphi\sin\varphi\,d\varphi=\int\tfrac12\sin2\varphi\,d\varphi=[-\tfrac14\cos2\varphi]_0^{2\pi}=0$,
+$\int\cos^2\varphi\,d\varphi=\int\tfrac{1+\cos2\varphi}{2}d\varphi=\pi$, and likewise $\int\sin^2\varphi\,d\varphi=\int\tfrac{1-\cos2\varphi}{2}d\varphi=\pi$.<br>
+<b>Step 3 — integrate term by term.</b>
+$$\int_0^{2\pi}u(x+r\cos\varphi,y+r\sin\varphi)\,d\varphi=2\pi u+r u_x\cdot0+r u_y\cdot0+\frac{r^2}{2}\left(\pi u_{xx}+2u_{xy}\cdot0+\pi u_{yy}\right)+\int_0^{2\pi}C_3\,d\varphi+O(r^4).$$
+<b>Step 4 — the cubic terms vanish.</b> $C_3$ is $r^3$ times a combination of $\cos^3\varphi$, $\cos^2\varphi\sin\varphi$, $\cos\varphi\sin^2\varphi$, $\sin^3\varphi$. Each is odd under $\varphi\mapsto\varphi+\pi$ (both $\cos$ and $\sin$ change sign, so a product of three changes sign), hence its integral over a full period is $0$. So the first non-zero correction after $r^2$ is of order $r^4$.<br>
+<b>Step 5 — divide by $2\pi$.</b>
+$$\frac1{2\pi}\int_0^{2\pi}u(x+r\cos\varphi,y+r\sin\varphi)\,d\varphi=u+\frac{r^2}{2}\cdot\frac{\pi\,(u_{xx}+u_{yy})}{2\pi}+O(r^4)=u(x,y)+\frac{r^2}{4}\nabla^2u(x,y)+O(r^4).\ \blacksquare$$</p>
 
 <h3>Task 1.2 (Dimensional analysis)</h3>
 <p>(a) $[\alpha]=\mathrm{m^2/s}$, $[t]=\mathrm s$, $[L^2]=\mathrm{m^2}$ ⇒ $[\alpha t/L^2]=1$.</p>
@@ -40,22 +48,40 @@ The remainder is $O(r^4)$, not $O(r^3)$, because the cubic terms contain odd pow
 <p>(c) $x=L\hat x$, $t=(L^2/\alpha)\hat t$ ⇒ $\partial_t=\frac{\alpha}{L^2}\partial_{\hat t}$, $\partial_{xx}=\frac1{L^2}\partial_{\hat x\hat x}$, $\partial_{yy}=\frac1{L^2}\partial_{\hat y\hat y}$. Then $u_t=\alpha(u_{xx}+u_{yy})$ becomes $\frac{\alpha}{L^2}u_{\hat t}=\frac{\alpha}{L^2}(u_{\hat x\hat x}+u_{\hat y\hat y})$, i.e. $u_{\hat t}=u_{\hat x\hat x}+u_{\hat y\hat y}$. One solver with $\alpha=1$ on the unit square covers every material and size: physical time is recovered as $t=\hat t\,L^2/\alpha$.</p>
 
 <h3>Task 1.3 (Fourier modes)</h3>
-<p>Let $k=\alpha\pi^2(m^2/L_x^2+n^2/L_y^2)$. Then $\partial_t u_{mn}=-k\,u_{mn}$, $\partial_{xx}u_{mn}=-(m\pi/L_x)^2u_{mn}$, $\partial_{yy}u_{mn}=-(n\pi/L_y)^2u_{mn}$, so $\alpha(\partial_{xx}+\partial_{yy})u_{mn}=-k\,u_{mn}=\partial_tu_{mn}$ ✓. At $x=0$ and $x=L_x$: $\sin 0=\sin(m\pi)=0$; same in $y$ ⇒ vanishes on all edges. Initial condition: $u_{mn}(x,y,0)=\sin(m\pi x/L_x)\sin(n\pi y/L_y)$.</p>
+<p>Write $X(x)=\sin\frac{m\pi x}{L_x}$, $Y(y)=\sin\frac{n\pi y}{L_y}$, $k=\alpha\pi^2\left(\frac{m^2}{L_x^2}+\frac{n^2}{L_y^2}\right)$, so $u_{mn}=X(x)\,Y(y)\,e^{-kt}$.<br>
+<b>Time derivative:</b> $\partial_tu_{mn}=X\,Y\,\frac{d}{dt}e^{-kt}=-k\,X\,Y\,e^{-kt}=-k\,u_{mn}$.<br>
+<b>Space derivatives:</b> $X'=\frac{m\pi}{L_x}\cos\frac{m\pi x}{L_x}$, $X''=-\left(\frac{m\pi}{L_x}\right)^2\sin\frac{m\pi x}{L_x}=-\frac{m^2\pi^2}{L_x^2}X$, so $\partial_{xx}u_{mn}=-\frac{m^2\pi^2}{L_x^2}u_{mn}$; in the same way $\partial_{yy}u_{mn}=-\frac{n^2\pi^2}{L_y^2}u_{mn}$.<br>
+<b>Check the PDE:</b> $\alpha(\partial_{xx}+\partial_{yy})u_{mn}=-\alpha\pi^2\left(\frac{m^2}{L_x^2}+\frac{n^2}{L_y^2}\right)u_{mn}=-k\,u_{mn}=\partial_tu_{mn}$ ✓.<br>
+<b>Boundary values:</b> $x=0$: $X(0)=\sin0=0$; $x=L_x$: $X(L_x)=\sin(m\pi)=0$ since $m$ is an integer; likewise $Y(0)=Y(L_y)=0$. So $u_{mn}=0$ on all four edges for every $t$.<br>
+<b>Initial condition:</b> $t=0$ gives $e^0=1$: $u_{mn}(x,y,0)=\sin\frac{m\pi x}{L_x}\sin\frac{n\pi y}{L_y}$.</p>
 
 <h2>Chapter 2 — Mathematical toolbox</h2>
 <h3>Task 2.1 (Expansions)</h3>
 <p>(a) $f(x+h)=f+hf'+\frac{h^2}{2}f''+\frac{h^3}{6}f'''+\frac{h^4}{24}f''''+O(h^5)$<br>
 (b) $f(x-h)=f-hf'+\frac{h^2}{2}f''-\frac{h^3}{6}f'''+\frac{h^4}{24}f''''+O(h^5)$: the odd-order terms change sign because $(-h)^k=-h^k$ for odd $k$.<br>
-(c) $f(x+2h)=f+2hf'+2h^2f''+\frac43h^3f'''+\frac23h^4f''''+O(h^5)$.</p>
+(c) Replace $h$ by $2h$ in (a): $f(x+2h)=f+(2h)f'+\frac{(2h)^2}{2}f''+\frac{(2h)^3}{6}f'''+\frac{(2h)^4}{24}f''''+O(h^5)$, and with $(2h)^2=4h^2$, $(2h)^3=8h^3$, $(2h)^4=16h^4$:
+$f(x+2h)=f+2hf'+2h^2f''+\frac43h^3f'''+\frac23h^4f''''+O(h^5)$.</p>
 
 <h2>Chapter 3 — Finite differences</h2>
 <h3>Task 3.1 (Backward difference)</h3>
-<p>$f(x-h)=f-hf'+\frac{h^2}{2}f''(\xi)$ ⇒ $D_-f=\frac{f-f(x-h)}{h}=f'-\frac h2f''(\xi)$. Truncation error $-\frac h2 f''(\xi)=O(h)$: first order.</p>
+<p>Taylor with remainder (Theorem 2.2 with $-h$): $f(x-h)=f(x)-hf'(x)+\frac{h^2}{2}f''(\xi)$, $\xi\in(x-h,x)$.<br>
+Then $f(x)-f(x-h)=hf'(x)-\frac{h^2}{2}f''(\xi)$, and dividing by $h$:
+$$D_-f(x)=\frac{f(x)-f(x-h)}{h}=f'(x)-\frac h2f''(\xi).$$
+Truncation error $\tau(h)=D_-f-f'=-\frac h2f''(\xi)$. Since $f''$ is bounded near $x$, $|\tau|\le\frac h2\max|f''|=O(h)$: <b>first order</b>, with the same size of error as the forward difference but opposite sign.</p>
 
 <h3>Task 3.2 (Second derivative)</h3>
-<p>(a) Add the expansions of 2.1(a),(b): $f(x+h)+f(x-h)=2f+h^2f''+\frac{h^4}{12}f''''+O(h^6)$, so
+<p>(a) In Example 3.5 we <em>subtracted</em> the expansions to keep $f'$; here we <em>add</em> them so that the odd terms ($f'$, $f'''$) cancel and $f''$ survives. From Task 2.1 (a), (b), going one order further ($h^5$ terms cancel too):
+$$\begin{aligned}
+f(x+h)&=f+hf'+\tfrac{h^2}{2}f''+\tfrac{h^3}{6}f'''+\tfrac{h^4}{24}f''''+\tfrac{h^5}{120}f^{(5)}+O(h^6)\\
+f(x-h)&=f-hf'+\tfrac{h^2}{2}f''-\tfrac{h^3}{6}f'''+\tfrac{h^4}{24}f''''-\tfrac{h^5}{120}f^{(5)}+O(h^6)\\
+\text{sum: }f(x+h)+f(x-h)&=2f+h^2f''+\tfrac{2h^4}{24}f''''+O(h^6)=2f+h^2f''+\tfrac{h^4}{12}f''''+O(h^6).
+\end{aligned}$$
+Move $2f$ to the left and divide by $h^2$:
+$$\frac{f(x+h)-2f(x)+f(x-h)}{h^2}=f''(x)+\frac{h^2}{12}f''''(x)+O(h^4).$$
+Dropping the error terms gives
 $$D_2f(x)=\frac{f(x-h)-2f(x)+f(x+h)}{h^2}.$$
-(b) $D_2f=f''+\frac{h^2}{12}f''''(x)+O(h^4)$: truncation error $\frac{h^2}{12}f''''$, <b>second order</b>.<br>
+<em>Check by undetermined coefficients:</em> $\frac{a f(x-h)+b f(x)+c f(x+h)}{h^2}=\frac{(a+b+c)f+h(c-a)f'+\frac{h^2}{2}(a+c)f''+\frac{h^3}{6}(c-a)f'''+O(h^4)}{h^2}$. Matching $f''$ requires $a+b+c=0$ (no $f/h^2$ term), $c-a=0$ (no $f'/h$ term), $\frac{a+c}{2}=1$ ⇒ $a=c=1$, $b=-2$ — the same formula.<br>
+(b) From the line above, $\tau(h)=D_2f-f''=\frac{h^2}{12}f''''(x)+O(h^4)$. Leading term $\frac{h^2}{12}f''''(x)$ ⇒ <b>second order</b>: halving $h$ divides the error by 4.<br>
 (c) $f=\sin$, $x=1$ ($f''(1)=-\sin 1$, and predicted error $\frac{h^2}{12}\sin 1$):</p>
 <table><tr><th>h</th><th>|D₂f − f″|</th><th>ratio</th><th>p_obs</th><th>h²/12·|f⁗|</th></tr>
 <tr><td>0.1</td><td>7.0099e-4</td><td>—</td><td>—</td><td>7.0123e-4</td></tr>
@@ -65,13 +91,18 @@ $$D_2f(x)=\frac{f(x-h)-2f(x)+f(x+h)}{h^2}.$$
 <p>Ratio 4 ⇒ order 2, and the error matches the leading term almost exactly.</p>
 
 <h3>Task 3.3 (Sanity checks)</h3>
-<p>(a) $f=1$: $(1-2+1)/h^2=0$. $f=x$: $(x-h-2x+x+h)/h^2=0$. $f=x^2$: $((x-h)^2-2x^2+(x+h)^2)/h^2=2h^2/h^2=2$. A reasonable approximation must be exact here: for polynomials of degree ≤ 2 (in fact ≤ 3) $f''''=0$, so the truncation error vanishes; any consistent formula must reproduce the second derivative of the functions it is built to match.<br>
+<p>(a) $f=1$: $D_2f=\frac{1-2\cdot1+1}{h^2}=\frac0{h^2}=0$ ✓ (exact $f''=0$).<br>
+$f=x$: $D_2f=\frac{(x-h)-2x+(x+h)}{h^2}=\frac{x-h-2x+x+h}{h^2}=\frac0{h^2}=0$ ✓.<br>
+$f=x^2$: $(x-h)^2=x^2-2xh+h^2$, $(x+h)^2=x^2+2xh+h^2$, so $D_2f=\frac{x^2-2xh+h^2-2x^2+x^2+2xh+h^2}{h^2}=\frac{2h^2}{h^2}=2$ ✓ (exact $f''=2$).<br> A reasonable approximation must be exact here: for polynomials of degree ≤ 2 (in fact ≤ 3) $f''''=0$, so the truncation error vanishes; any consistent formula must reproduce the second derivative of the functions it is built to match.<br>
 (b) Coefficients $1,-2,1$ sum to $0$: the formula annihilates constants, as the derivative of a constant must be zero.<br>
 (c) $D_2f(x)=\frac{2}{h^2}\left(\frac{f(x-h)+f(x+h)}{2}-f(x)\right)$: proportional to how much the average of the two neighbours exceeds the value at $x$ — the 1D version of Section 1.4.</p>
 
 <h3>Task 3.4 (Discrete Laplacian)</h3>
 <p>(a) $\partial_{xx}u(x_i,y_j)\approx\frac{u_{i+1,j}-2u_{i,j}+u_{i-1,j}}{\Delta x^2}$ &nbsp; (b) $\partial_{yy}u\approx\frac{u_{i,j+1}-2u_{i,j}+u_{i,j-1}}{\Delta y^2}$<br>
-(c) $\nabla_h^2u_{i,j}$ = sum of both; truncation error $\frac{\Delta x^2}{12}u_{xxxx}+\frac{\Delta y^2}{12}u_{yyyy}+\dots=O(\Delta x^2)+O(\Delta y^2)$.<br>
+(c) Adding (a) and (b):
+$$\nabla_h^2u_{i,j}=\frac{u_{i+1,j}-2u_{i,j}+u_{i-1,j}}{\Delta x^2}+\frac{u_{i,j+1}-2u_{i,j}+u_{i,j-1}}{\Delta y^2}.$$
+Error: applying Task 3.2(b) along the line $y=y_j$ (with $y$ frozen) gives $\frac{u_{i+1,j}-2u_{i,j}+u_{i-1,j}}{\Delta x^2}=u_{xx}+\frac{\Delta x^2}{12}u_{xxxx}+O(\Delta x^4)$, and along $x=x_i$: $\frac{u_{i,j+1}-2u_{i,j}+u_{i,j-1}}{\Delta y^2}=u_{yy}+\frac{\Delta y^2}{12}u_{yyyy}+O(\Delta y^4)$. Adding:
+$$\nabla_h^2u_{i,j}-\nabla^2u(x_i,y_j)=\frac{\Delta x^2}{12}u_{xxxx}+\frac{\Delta y^2}{12}u_{yyyy}+O(\Delta x^4+\Delta y^4)=O(\Delta x^2)+O(\Delta y^2).$$
 (d) $\Delta x=\Delta y=h$: $\displaystyle\nabla_h^2u_{i,j}=\frac{u_{i+1,j}+u_{i-1,j}+u_{i,j+1}+u_{i,j-1}-4u_{i,j}}{h^2}$.<br>
 (e) 5-point “plus” stencil (weights × $1/h^2$):</p>
 <pre>
@@ -101,55 +132,83 @@ $$D_2f(x)=\frac{f(x-h)-2f(x)+f(x+h)}{h^2}.$$
 
 <h2>Chapter 5 — Space and time together</h2>
 <h3>Task 5.1 (1D)</h3>
-<p>(a) $\frac{du_i}{dt}=\alpha\frac{u_{i-1}-2u_i+u_{i+1}}{\Delta x^2}$. &nbsp; (b) $u_i^{n+1}=u_i^n+r\,(u_{i-1}^n-2u_i^n+u_{i+1}^n)$, &nbsp; (c) $r=\alpha\Delta t/\Delta x^2$ — the dimensionless $\alpha t/L^2$ of Task 1.2 with $t=\Delta t$, $L=\Delta x$.</p>
+<p>(a) At an interior node $x_i$ ($1\le i\le N-1$), keep $t$ continuous and replace $u_{xx}(x_i,t)$ by $D_2$ from Task 3.2:
+$$\frac{du_i}{dt}(t)=\alpha\,\frac{u_{i-1}(t)-2u_i(t)+u_{i+1}(t)}{\Delta x^2},\qquad u_0(t),\,u_N(t)\text{ given (Dirichlet)}.$$
+(b) Forward Euler (Example 4.1) at $t=t_n$: $\frac{u_i^{n+1}-u_i^n}{\Delta t}=\alpha\frac{u_{i-1}^n-2u_i^n+u_{i+1}^n}{\Delta x^2}$. Multiply by $\Delta t$ and isolate the new value:
+$$u_i^{n+1}=u_i^n+\frac{\alpha\Delta t}{\Delta x^2}\left(u_{i-1}^n-2u_i^n+u_{i+1}^n\right).$$
+(c) The only combination of parameters is $r=\frac{\alpha\Delta t}{\Delta x^2}$; units $\frac{(\mathrm{m^2/s})\cdot\mathrm s}{\mathrm{m^2}}=1$. It is the dimensionless number $\alpha t/L^2$ of Task 1.2 with $t=\Delta t$ and $L=\Delta x$: it compares the time step with the time heat needs to diffuse over one grid cell.</p>
 
 <h3>Task 5.2 (2D update rule)</h3>
-<p>(a) $u_{i,j}^{n+1}=u_{i,j}^n+r_x(u_{i+1,j}^n-2u_{i,j}^n+u_{i-1,j}^n)+r_y(u_{i,j+1}^n-2u_{i,j}^n+u_{i,j-1}^n)$, &nbsp; $r_x=\frac{\alpha\Delta t}{\Delta x^2}$, $r_y=\frac{\alpha\Delta t}{\Delta y^2}$.<br>
-(b) $\Delta x=\Delta y=h$, $r=\alpha\Delta t/h^2$:
+<p>(a) Semi-discretize with $\nabla_h^2$ of Task 3.4: $\frac{du_{i,j}}{dt}=\alpha\left[\frac{u_{i+1,j}-2u_{i,j}+u_{i-1,j}}{\Delta x^2}+\frac{u_{i,j+1}-2u_{i,j}+u_{i,j-1}}{\Delta y^2}\right]$. Forward Euler: $\frac{u_{i,j}^{n+1}-u_{i,j}^n}{\Delta t}=\alpha\nabla_h^2u_{i,j}^n$, then multiply by $\Delta t$:
+$$u_{i,j}^{n+1}=u_{i,j}^n+r_x(u_{i+1,j}^n-2u_{i,j}^n+u_{i-1,j}^n)+r_y(u_{i,j+1}^n-2u_{i,j}^n+u_{i,j-1}^n),\quad r_x=\frac{\alpha\Delta t}{\Delta x^2},\ r_y=\frac{\alpha\Delta t}{\Delta y^2}.$$
+(b) With $\Delta x=\Delta y=h$: $r_x=r_y=r=\alpha\Delta t/h^2$, and the two brackets combine ($-2u-2u=-4u$):
 $$\boxed{u_{i,j}^{n+1}=u_{i,j}^n+r\left(u_{i+1,j}^n+u_{i-1,j}^n+u_{i,j+1}^n+u_{i,j-1}^n-4u_{i,j}^n\right)}$$
 (c) Space-time stencil: the 5 values $(i,j),(i\pm1,j),(i,j\pm1)$ at level $n$ give $(i,j)$ at level $n+1$ (a “plus” at level $n$ under a single point at level $n+1$).<br>
 (d) As implemented ($u+r\,(\Sigma-4u)$): 3 additions for the neighbour sum, 1 multiplication ($4u$), 1 subtraction, 1 multiplication by $r$, 1 addition = <b>7 flops</b> (6 if written $(1-4r)u+r\Sigma$). Reads: 5 values, writes: 1. With caching of neighbouring rows, only ~1 new value is read from main memory per update (8 B read + 8 B write).</p>
 
 <h3>Task 5.3 (Interpretation)</h3>
 <p>$u_{i,j}^{n+1}=(1-4r)\,u_{i,j}^n+r\,(u_{i+1,j}^n+u_{i-1,j}^n+u_{i,j+1}^n+u_{i,j-1}^n)$, so $w_0=1-4r$, neighbour weights $r$.<br>
-(a) $w_0+4r=1$. A uniform plate $u\equiv c$ stays exactly $c$ (no spurious heating/cooling).<br>
-(b) $u^{n+1}=u^n+4r(\bar u-u^n)$: each node moves a fraction $4r$ of the way towards the average of its 4 neighbours — it warms if its surroundings are warmer, cools if colder (Section 1.4).</p>
+(a) Expanding: $u+r(\Sigma-4u)=(1-4r)u+r\Sigma$. Sum of weights: $w_0+4\cdot r=(1-4r)+4r=1$. For a uniform plate $u^n\equiv c$: $u^{n+1}=(1-4r)c+4rc=c$, so it stays exactly uniform (no spurious heating or cooling) — consistent with $\nabla^2c=0$.<br>
+(b) With $\bar u=\Sigma/4$ (average of the 4 neighbours): $u^{n+1}=u^n+r(4\bar u-4u^n)=u^n+4r(\bar u-u^n)$: each node moves a fraction $4r$ of the way towards the average of its 4 neighbours — it warms if its surroundings are warmer, cools if colder (Section 1.4).</p>
 
 <h3>Task 5.4 (Insulated edges)</h3>
 <p>(a) Left edge $x=0$ insulated: nodes $(0,j)$, $1\le j\le N-1$, become unknowns. Ghost nodes $(-1,j)$; from the central difference $\frac{u_{1,j}-u_{-1,j}}{2\Delta x}=0$: $u_{-1,j}=u_{1,j}$, refreshed every step before the update; then the normal update is applied at $(0,j)$.<br>
 (b) Insulated meets Dirichlet: the corner has a prescribed value (Dirichlet wins), it is not updated. Two insulated edges: the corner is an unknown; use ghosts in both directions, $u_{-1,0}=u_{1,0}$ and $u_{0,-1}=u_{0,1}$ (mirror in $x$ and $y$).<br>
-(c) $u_x(0,t)=h(t)$: $\frac{u_1-u_{-1}}{2\Delta x}=h(t^n)$ ⇒ $u_{-1}^n=u_1^n-2\Delta x\,h(t^n)$.</p>
+(c) $u_x(0,t)=h(t)$. Central difference at $x_0$: $\frac{u_1^n-u_{-1}^n}{2\Delta x}=h(t^n)$. Multiply by $2\Delta x$: $u_1^n-u_{-1}^n=2\Delta x\,h(t^n)$, so $u_{-1}^n=u_1^n-2\Delta x\,h(t^n)$. The update at $x_0$ then reads $u_0^{n+1}=u_0^n+r\left(u_{-1}^n-2u_0^n+u_1^n\right)=u_0^n+r\left(2u_1^n-2u_0^n-2\Delta x\,h(t^n)\right)$. For $h=0$ this reduces to Example 5.2.</p>
 
 <h3>Task 5.5 (Accuracy)</h3>
-<p>Scheme in PDE form: $\frac{u^{n+1}-u^n}{\Delta t}-\alpha\nabla_h^2u^n=0$. Substituting the exact solution: the time difference is $u_t+\frac{\Delta t}{2}u_{tt}+\dots$ (Example 3.3) and $\nabla_h^2u=\nabla^2u+\frac{\Delta x^2}{12}u_{xxxx}+\frac{\Delta y^2}{12}u_{yyyy}+\dots$ (Task 3.4); $u_t-\alpha\nabla^2u=0$ cancels, leaving
-$$\tau=\frac{\Delta t}{2}u_{tt}-\frac{\alpha}{12}(\Delta x^2u_{xxxx}+\Delta y^2u_{yyyy})+\dots=O(\Delta t)+O(\Delta x^2)+O(\Delta y^2).$$
-$p=1$, $q=2$; $\tau\to0$ as the grid is refined ⇒ <b>consistent</b>.</p>
+<p><b>Step 1 — scheme in PDE form.</b> Dividing the update of Task 5.2(a) by $\Delta t$:
+$$\frac{u_{i,j}^{n+1}-u_{i,j}^n}{\Delta t}-\alpha\left[\frac{u_{i+1,j}^n-2u_{i,j}^n+u_{i-1,j}^n}{\Delta x^2}+\frac{u_{i,j+1}^n-2u_{i,j}^n+u_{i,j-1}^n}{\Delta y^2}\right]=0.$$
+<b>Step 2 — time part.</b> Substitute the exact solution $u(x_i,y_j,t)$. Taylor in $t$ with remainder: $u(t_n+\Delta t)=u(t_n)+\Delta t\,u_t+\frac{\Delta t^2}{2}u_{tt}(\eta)$, $\eta\in(t_n,t_{n+1})$. Hence
+$$\frac{u(t_{n+1})-u(t_n)}{\Delta t}=u_t+\frac{\Delta t}{2}u_{tt}(\eta)\qquad(\text{Example 3.3 in the variable }t).$$
+<b>Step 3 — space part.</b> By Task 3.4(c), with remainders at points $\xi_x,\xi_y$ near the node:
+$$\nabla_h^2u=u_{xx}+u_{yy}+\frac{\Delta x^2}{12}u_{xxxx}(\xi_x)+\frac{\Delta y^2}{12}u_{yyyy}(\xi_y).$$
+<b>Step 4 — subtract.</b>
+$$\tau_{i,j}^n=\left(u_t+\frac{\Delta t}{2}u_{tt}\right)-\alpha\left(u_{xx}+u_{yy}+\frac{\Delta x^2}{12}u_{xxxx}+\frac{\Delta y^2}{12}u_{yyyy}\right).$$
+Since $u$ solves the PDE, $u_t-\alpha(u_{xx}+u_{yy})=0$ and those terms cancel, leaving
+$$\tau_{i,j}^n=\frac{\Delta t}{2}u_{tt}(\eta)-\frac{\alpha\Delta x^2}{12}u_{xxxx}(\xi_x)-\frac{\alpha\Delta y^2}{12}u_{yyyy}(\xi_y).$$
+<b>Step 5 — order.</b> For a smooth solution the derivatives are bounded, so $|\tau|\le C_1\Delta t+C_2\Delta x^2+C_3\Delta y^2$, i.e. $\tau=O(\Delta t^{\,1})+O(\Delta x^2)+O(\Delta y^2)$: $\boxed{p=1,\ q=2}$. Every term tends to $0$ when $\Delta t,\Delta x,\Delta y\to0$, so the scheme is <b>consistent</b>.</p>
 
 <h2>Chapter 6 — Stability and convergence</h2>
 <h3>Task 6.1 (Upwind)</h3>
-<p>$G=1-\nu+\nu\cos\theta-i\nu\sin\theta$. $|G|^2=(1-\nu+\nu\cos\theta)^2+\nu^2\sin^2\theta=(1-\nu)^2+2\nu(1-\nu)\cos\theta+\nu^2=1-2\nu(1-\nu)(1-\cos\theta)=1-4\nu(1-\nu)\sin^2(\theta/2)$.</p>
+<p>$G=1-\nu+\nu e^{-i\theta}=(1-\nu+\nu\cos\theta)-i\,\nu\sin\theta$ (using $e^{-i\theta}=\cos\theta-i\sin\theta$). With $|G|^2=G\bar G=(\mathrm{Re}\,G)^2+(\mathrm{Im}\,G)^2$:
+$$\begin{aligned}
+|G|^2&=(1-\nu+\nu\cos\theta)^2+\nu^2\sin^2\theta\\
+&=(1-\nu)^2+2\nu(1-\nu)\cos\theta+\nu^2\cos^2\theta+\nu^2\sin^2\theta\\
+&=(1-\nu)^2+2\nu(1-\nu)\cos\theta+\nu^2\qquad(\cos^2+\sin^2=1)\\
+&=1-2\nu+2\nu^2+2\nu(1-\nu)\cos\theta=1-2\nu(1-\nu)+2\nu(1-\nu)\cos\theta\\
+&=1-2\nu(1-\nu)(1-\cos\theta)=1-4\nu(1-\nu)\sin^2(\theta/2)\qquad(1-\cos\theta=2\sin^2(\theta/2)).
+\end{aligned}$$</p>
 
 <h3>Task 6.2 (Von Neumann, 1D)</h3>
-<p>(a) $G=1+r(e^{i\theta}-2+e^{-i\theta})=1-4r\sin^2(\theta/2)$ by (2.1) — real.<br>
-(b) $|G|$ largest at $\theta=\pi$: $G=1-4r$. Pattern $(-1)^j$: sawtooth alternating node to node.<br>
-(c) $G\le1$ always; need $1-4r\ge-1$ ⇒ $r\le\frac12$ ⇒ $\Delta t\le\frac{\Delta x^2}{2\alpha}$.</p>
+<p>(a) Substitute $u_j^n=G^ne^{ij\theta}$ into $u_j^{n+1}=u_j^n+r(u_{j-1}^n-2u_j^n+u_{j+1}^n)$:
+$$G^{n+1}e^{ij\theta}=G^ne^{ij\theta}+r\left(G^ne^{i(j-1)\theta}-2G^ne^{ij\theta}+G^ne^{i(j+1)\theta}\right).$$
+Divide by $G^ne^{ij\theta}$: $G=1+r\left(e^{-i\theta}-2+e^{i\theta}\right)$. By identity (2.1), $e^{i\theta}-2+e^{-i\theta}=-4\sin^2(\theta/2)$, so
+$$G(\theta)=1-4r\sin^2(\theta/2),$$
+which is real (no imaginary part remains).<br>
+(b) $0\le\sin^2(\theta/2)\le1$, so $1-4r\le G\le1$. $G$ is largest in absolute value when it is most negative, i.e. $\sin^2(\theta/2)=1$ ⇒ $\theta=\pm\pi$, $G=1-4r$. The mode $e^{ij\pi}=(-1)^j$ is the sawtooth $+1,-1,+1,-1$ alternating from node to node.<br>
+(c) $G\le1$ always holds. Stability needs $G\ge-1$ for all $\theta$, i.e. at $\theta=\pi$: $1-4r\ge-1\iff4r\le2\iff r\le\frac12$. With $r=\alpha\Delta t/\Delta x^2$: $\boxed{\Delta t\le\frac{\Delta x^2}{2\alpha}}$.</p>
 
 <h3>Task 6.3 (Von Neumann, 2D)</h3>
-<p>(a) $G(\theta,\varphi)=1-4r_x\sin^2(\theta/2)-4r_y\sin^2(\varphi/2)$.<br>
-(b) Worst mode $\theta=\varphi=\pi$: checkerboard $(-1)^{j+k}$, $G=1-4r_x-4r_y$. Stability: $1-4(r_x+r_y)\ge-1$ ⇒ $\alpha\Delta t\left(\frac1{\Delta x^2}+\frac1{\Delta y^2}\right)\le\frac12$.<br>
-(c) $\Delta x=\Delta y=h$: $\boxed{r=\frac{\alpha\Delta t}{h^2}\le\frac14}$ (enforced by our program).<br>
-(d) 2D bound is half the 1D bound ($\frac14$ vs $\frac12$). In 3D: $G_{\min}=1-12r$ ⇒ $r\le\frac16$ (in $d$ dimensions $r\le\frac1{2d}$).</p>
+<p>(a) Substitute $u_{j,k}^n=G^ne^{i(j\theta+k\varphi)}$ into the update of Task 5.2(a). Shifts become factors: $u_{j\pm1,k}^n=e^{\pm i\theta}u_{j,k}^n$, $u_{j,k\pm1}^n=e^{\pm i\varphi}u_{j,k}^n$, $u_{j,k}^{n+1}=G\,u_{j,k}^n$. Dividing by $u_{j,k}^n$:
+$$G=1+r_x\left(e^{i\theta}-2+e^{-i\theta}\right)+r_y\left(e^{i\varphi}-2+e^{-i\varphi}\right)=1-4r_x\sin^2\frac\theta2-4r_y\sin^2\frac\varphi2\quad\text{(identity (2.1) twice)}.$$
+(b) $G$ is real with $G\le1$. It is smallest when both $\sin^2$ equal 1, i.e. $\theta=\varphi=\pi$: the checkerboard $(-1)^{j+k}$, with $G_{\min}=1-4r_x-4r_y$. Stability: $G_{\min}\ge-1\iff4(r_x+r_y)\le2\iff r_x+r_y\le\frac12$, i.e.
+$$\alpha\Delta t\left(\frac1{\Delta x^2}+\frac1{\Delta y^2}\right)\le\frac12\iff\Delta t\le\frac{1}{2\alpha\left(\frac1{\Delta x^2}+\frac1{\Delta y^2}\right)}.$$
+(c) $\Delta x=\Delta y=h$: $r_x=r_y=r$, so $2r\le\frac12$: $\boxed{r=\frac{\alpha\Delta t}{h^2}\le\frac14}$, i.e. $\Delta t\le\frac{h^2}{4\alpha}$ (our program refuses any larger $r$).<br>
+(d) 1D: $r\le\frac12$; 2D: $r\le\frac14$ — half as large, because the checkerboard mode is damped by both directions at once ($G_{\min}=1-4r$ in 1D, $1-8r$ in 2D). In 3D a third term $-4r\sin^2(\psi/2)$ appears, $G_{\min}=1-12r\ge-1$ ⇒ $r\le\frac16$ (in $d$ dimensions $r\le\frac1{2d}$).</p>
 
 <h3>Task 6.4 (Positivity)</h3>
-<p>Neighbour weights $r>0$; $w_0=1-4r\ge0$ ⇔ $r\le\frac14$ — identical to the von Neumann bound. If violated, $w_0<0$: a node hotter than its neighbours overshoots and becomes colder than them (and vice versa), creating new extremes that flip sign every step and grow — the checkerboard instability; the maximum principle is violated (non-physical temperatures &lt;0 or &gt;1).</p>
+<p>From Task 5.3: $u_{i,j}^{n+1}=(1-4r)u_{i,j}^n+r\,u_{i+1,j}^n+r\,u_{i-1,j}^n+r\,u_{i,j+1}^n+r\,u_{i,j-1}^n$. The four neighbour weights equal $r=\alpha\Delta t/h^2>0$, always non-negative. The centre weight is non-negative iff $1-4r\ge0\iff r\le\frac14\iff\Delta t\le\frac{h^2}{4\alpha}$. Neighbour weights $r>0$; $w_0=1-4r\ge0$ ⇔ $r\le\frac14$ — identical to the von Neumann bound. If violated, $w_0<0$: a node hotter than its neighbours overshoots and becomes colder than them (and vice versa), creating new extremes that flip sign every step and grow — the checkerboard instability; the maximum principle is violated (non-physical temperatures &lt;0 or &gt;1).</p>
 
 <h3>Task 6.5 (optional) — not attempted.</h3>
 
 <h3>Task 6.6 (Counting the work)</h3>
-<p>(a) $(N+1)^2\approx N^2$ nodes ($(N-1)^2$ interior). $\Delta t=h^2/4$ ⇒ steps $=0.1/(h^2/4)=0.4N^2$.<br>
-(b) flops $\approx 7\cdot N^2\cdot0.4N^2=2.8N^4$.<br>
-(c) Doubling $N$: $2^4=16$× longer.<br>
-(d) At $10^9$ flop/s: $N=1000$: $2.8\times10^{12}$ flops ≈ 2800 s ≈ 47 min; $N=4000$: $7.2\times10^{14}$ ≈ $7.2\times10^5$ s ≈ 8.3 days.</p>
+<p>(a) Nodes: $(N+1)\times(N+1)=(N+1)^2\approx N^2$, of which $(N-1)^2\approx N^2$ are updated. Largest stable step (Task 6.3, $\alpha=1$): $\Delta t=\frac{h^2}{4}=\frac1{4N^2}$. Number of steps to $T=0.1$: $\frac{T}{\Delta t}=0.1\cdot4N^2=0.4N^2$.<br>
+(b) Total flops $=(\text{flops per update})\times(\text{updates per step})\times(\text{steps})\approx7\times N^2\times0.4N^2=2.8N^4$.<br>
+(c) $N\to2N$: $2.8(2N)^4=16\cdot2.8N^4$, so the run time grows by a factor of $2^4=16$ (×4 from the nodes, ×4 from the steps).<br>
+(d) At $10^9$ flop/s:
+$N=1000$: $2.8\times(10^3)^4=2.8\times10^{12}$ flops ⇒ $2.8\times10^{12}/10^9=2800$ s ≈ 47 min.
+$N=4000$: $2.8\times(4\times10^3)^4=2.8\times256\times10^{12}=7.17\times10^{14}$ flops ⇒ $7.17\times10^5$ s ≈ 199 h ≈ 8.3 days (= 256 × the $N=1000$ time).</p>
 
 <h3>Task 6.7 (Breaking it on purpose)</h3>
 <p>Case 1, $N=64$, $r=0.2625=1.05\times\frac14$ (<code>scripts/unstable.sh</code>):</p>
@@ -158,7 +217,7 @@ $p=1$, $q=2$; $\tau\to0$ as the grid is refined ⇒ <b>consistent</b>.</p>
 
 <h2>Chapter 7 — Verification</h2>
 <h3>Task 7.1 (Predicting the order)</h3>
-<p>$\tau=O(\Delta t)+O(h^2)$ and with $r$ fixed $\Delta t=rh^2/\alpha$, so $\tau=O(h^2)$: <b>second order in $h$</b> (the error falls by 4 when $h$ is halved).</p>
+<p>From Task 5.5 with $\Delta x=\Delta y=h$: $\tau=C_1\Delta t+C_2h^2$. Keeping $r$ fixed means $\Delta t=\frac{r}{\alpha}h^2$, so $\tau=C_1\frac r\alpha h^2+C_2h^2=\left(C_1\frac r\alpha+C_2\right)h^2=O(h^2)$. Since the scheme is stable for $r\le\frac14$, Lax's theorem says the global error behaves like the truncation error: <b>second order in $h$</b> — halving $h$ should divide the error by $2^2=4$, i.e. $p_{\text{obs}}\to2$.</p>
 
 <h3>Task 7.2 (Convergence study)</h3>
 <p>Test V, $T=0.05$, $r=0.2$ (makes $T/\Delta t=0.05N^2/0.2$ an integer for every $N$):</p>
@@ -169,6 +228,7 @@ $p=1$, $q=2$; $\tau\to0$ as the grid is refined ⇒ <b>consistent</b>.</p>
 <tr><td>128</td><td>0.0078125</td><td>4096</td><td>2.5854e-5</td><td>1.2927e-5</td><td>2.000</td><td>2.000</td></tr>
 <tr><td>256</td><td>0.00390625</td><td>16384</td><td>6.4631e-6</td><td>3.2316e-6</td><td>2.000</td><td>2.000</td></tr></table>
 <img class="small" src="../results/convergence.png">
+<p>Example of the computation of $p_{\text{obs}}$ (Section 7.3), from $N=16$ to $N=32$ in the $\|\cdot\|_{2,h}$ norm: $p_{\text{obs}}=\log_2\frac{8.3169\times10^{-4}}{2.0709\times10^{-4}}=\log_2(4.016)=2.006$; from $N=128$ to $256$: $\log_2\frac{1.2927\times10^{-5}}{3.2316\times10^{-6}}=\log_2(4.000)=2.000$. The number of steps is $T/\Delta t=0.05/(0.2h^2)=0.25N^2$, e.g. $0.25\cdot16^2=64$.</p>
 <p>(c) Observed order → 2.000 in both norms, in agreement with Task 7.1. (For this mode $\|e\|_\infty\approx2\|e\|_{2,h}$, as expected for a $\sin\cdot\sin$ shape: $\max=1$ vs. $L^2$ norm $=1/2$.)</p>
 
 <h2>Chapter 8 — From scheme to program</h2>
