@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Background Notes Solutions</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+<style>
+  body { font-family: Georgia, "Times New Roman", serif; max-width: 800px; margin: 24px auto; padding: 0 16px; line-height: 1.45; font-size: 11pt; color: #111; background: #fff; }
+  h1 { font-size: 20pt; margin-bottom: 0; }
+  h2 { font-size: 14pt; border-bottom: 1px solid #999; margin-top: 28px; }
+  h3 { font-size: 11.5pt; margin: 18px 0 6px; }
+  table { border-collapse: collapse; margin: 8px 0; font-size: 10pt; }
+  td, th { border: 1px solid #aaa; padding: 3px 8px; text-align: right; }
+  img { max-width: 100%; display: block; margin: 8px auto; }
+  .small { width: 60%; }
+  pre { background: #f4f4f4; padding: 8px; font-size: 9pt; overflow-x: auto; }
+  .meta { color: #444; }
+  @media print { h2 { page-break-after: avoid; } img { page-break-inside: avoid; } }
+</style>
+</head>
+<body>
+<h1>Numerical Methods for the Heat Equation — Task Solutions</h1>
+<p class="meta">Parallel Programming, ESIB — Team: ______________________ — Programs: <code>tasks/numerics_tasks.py</code>, <code>scripts/convergence.py</code>, <code>scripts/unstable.sh</code></p>
+
+<h2>Chapter 1 — The physical model</h2>
+
+<h3>Task 1.1 (Mean-value formula)</h3>
+<p>With $a=r\cos\varphi$, $b=r\sin\varphi$ and all derivatives at $(x,y)$:
+$$u(x+a,y+b)=u+r\cos\varphi\,u_x+r\sin\varphi\,u_y+\tfrac{r^2}{2}\left(\cos^2\!\varphi\,u_{xx}+2\cos\varphi\sin\varphi\,u_{xy}+\sin^2\!\varphi\,u_{yy}\right)+O(r^3).$$
+Integrate over $[0,2\pi]$ and divide by $2\pi$: $\int\cos\varphi=\int\sin\varphi=\int\cos\varphi\sin\varphi=0$, $\int\cos^2\varphi=\int\sin^2\varphi=\pi$. Hence
+$$\frac1{2\pi}\int_0^{2\pi}u\,d\varphi=u+\frac{r^2}{2}\cdot\frac{\pi(u_{xx}+u_{yy})}{2\pi}+\dots=u+\frac{r^2}{4}\nabla^2u+O(r^4).$$
+The remainder is $O(r^4)$, not $O(r^3)$, because the cubic terms contain odd powers of $\cos\varphi,\sin\varphi$ (e.g. $\cos^3\varphi$, $\cos^2\varphi\sin\varphi$), which integrate to zero.</p>
+
+<h3>Task 1.2 (Dimensional analysis)</h3>
+<p>(a) $[\alpha]=\mathrm{m^2/s}$, $[t]=\mathrm s$, $[L^2]=\mathrm{m^2}$ ⇒ $[\alpha t/L^2]=1$.</p>
+<p>(b) $\tau=L^2/\alpha$ is the only combination with units of time. Since the problem's only parameters are $\alpha$ and $L$, any diffusion time must be $C\cdot\tau$ with $C$ a pure number. For $L=0.1$ m: copper $\tau=0.01/1.1\times10^{-4}\approx 91$ s; steel $\tau=0.01/1.3\times10^{-5}\approx 770$ s ≈ 13 min. Copper evens out about 8× faster than steel — which matches intuition (a copper pan heats evenly, a steel one has hot spots).</p>
+<p>(c) $x=L\hat x$, $t=(L^2/\alpha)\hat t$ ⇒ $\partial_t=\frac{\alpha}{L^2}\partial_{\hat t}$, $\partial_{xx}=\frac1{L^2}\partial_{\hat x\hat x}$, $\partial_{yy}=\frac1{L^2}\partial_{\hat y\hat y}$. Then $u_t=\alpha(u_{xx}+u_{yy})$ becomes $\frac{\alpha}{L^2}u_{\hat t}=\frac{\alpha}{L^2}(u_{\hat x\hat x}+u_{\hat y\hat y})$, i.e. $u_{\hat t}=u_{\hat x\hat x}+u_{\hat y\hat y}$. One solver with $\alpha=1$ on the unit square covers every material and size: physical time is recovered as $t=\hat t\,L^2/\alpha$.</p>
+
+<h3>Task 1.3 (Fourier modes)</h3>
+<p>Let $k=\alpha\pi^2(m^2/L_x^2+n^2/L_y^2)$. Then $\partial_t u_{mn}=-k\,u_{mn}$, $\partial_{xx}u_{mn}=-(m\pi/L_x)^2u_{mn}$, $\partial_{yy}u_{mn}=-(n\pi/L_y)^2u_{mn}$, so $\alpha(\partial_{xx}+\partial_{yy})u_{mn}=-k\,u_{mn}=\partial_tu_{mn}$ ✓. At $x=0$ and $x=L_x$: $\sin 0=\sin(m\pi)=0$; same in $y$ ⇒ vanishes on all edges. Initial condition: $u_{mn}(x,y,0)=\sin(m\pi x/L_x)\sin(n\pi y/L_y)$.</p>
+
+<h2>Chapter 2 — Mathematical toolbox</h2>
+<h3>Task 2.1 (Expansions)</h3>
+<p>(a) $f(x+h)=f+hf'+\frac{h^2}{2}f''+\frac{h^3}{6}f'''+\frac{h^4}{24}f''''+O(h^5)$<br>
+(b) $f(x-h)=f-hf'+\frac{h^2}{2}f''-\frac{h^3}{6}f'''+\frac{h^4}{24}f''''+O(h^5)$: the odd-order terms change sign because $(-h)^k=-h^k$ for odd $k$.<br>
+(c) $f(x+2h)=f+2hf'+2h^2f''+\frac43h^3f'''+\frac23h^4f''''+O(h^5)$.</p>
+
+<h2>Chapter 3 — Finite differences</h2>
+<h3>Task 3.1 (Backward difference)</h3>
+<p>$f(x-h)=f-hf'+\frac{h^2}{2}f''(\xi)$ ⇒ $D_-f=\frac{f-f(x-h)}{h}=f'-\frac h2f''(\xi)$. Truncation error $-\frac h2 f''(\xi)=O(h)$: first order.</p>
+
+<h3>Task 3.2 (Second derivative)</h3>
+<p>(a) Add the expansions of 2.1(a),(b): $f(x+h)+f(x-h)=2f+h^2f''+\frac{h^4}{12}f''''+O(h^6)$, so
+$$D_2f(x)=\frac{f(x-h)-2f(x)+f(x+h)}{h^2}.$$
+(b) $D_2f=f''+\frac{h^2}{12}f''''(x)+O(h^4)$: truncation error $\frac{h^2}{12}f''''$, <b>second order</b>.<br>
+(c) $f=\sin$, $x=1$ ($f''(1)=-\sin 1$, and predicted error $\frac{h^2}{12}\sin 1$):</p>
+<table><tr><th>h</th><th>|D₂f − f″|</th><th>ratio</th><th>p_obs</th><th>h²/12·|f⁗|</th></tr>
+<tr><td>0.1</td><td>7.0099e-4</td><td>—</td><td>—</td><td>7.0123e-4</td></tr>
+<tr><td>0.05</td><td>1.7529e-4</td><td>3.999</td><td>2.000</td><td>1.7531e-4</td></tr>
+<tr><td>0.025</td><td>4.3826e-5</td><td>4.000</td><td>2.000</td><td>4.3827e-5</td></tr>
+<tr><td>0.0125</td><td>1.0957e-5</td><td>4.000</td><td>2.000</td><td>1.0957e-5</td></tr></table>
+<p>Ratio 4 ⇒ order 2, and the error matches the leading term almost exactly.</p>
+
+<h3>Task 3.3 (Sanity checks)</h3>
+<p>(a) $f=1$: $(1-2+1)/h^2=0$. $f=x$: $(x-h-2x+x+h)/h^2=0$. $f=x^2$: $((x-h)^2-2x^2+(x+h)^2)/h^2=2h^2/h^2=2$. A reasonable approximation must be exact here: for polynomials of degree ≤ 2 (in fact ≤ 3) $f''''=0$, so the truncation error vanishes; any consistent formula must reproduce the second derivative of the functions it is built to match.<br>
+(b) Coefficients $1,-2,1$ sum to $0$: the formula annihilates constants, as the derivative of a constant must be zero.<br>
+(c) $D_2f(x)=\frac{2}{h^2}\left(\frac{f(x-h)+f(x+h)}{2}-f(x)\right)$: proportional to how much the average of the two neighbours exceeds the value at $x$ — the 1D version of Section 1.4.</p>
+
+<h3>Task 3.4 (Discrete Laplacian)</h3>
+<p>(a) $\partial_{xx}u(x_i,y_j)\approx\frac{u_{i+1,j}-2u_{i,j}+u_{i-1,j}}{\Delta x^2}$ &nbsp; (b) $\partial_{yy}u\approx\frac{u_{i,j+1}-2u_{i,j}+u_{i,j-1}}{\Delta y^2}$<br>
+(c) $\nabla_h^2u_{i,j}$ = sum of both; truncation error $\frac{\Delta x^2}{12}u_{xxxx}+\frac{\Delta y^2}{12}u_{yyyy}+\dots=O(\Delta x^2)+O(\Delta y^2)$.<br>
+(d) $\Delta x=\Delta y=h$: $\displaystyle\nabla_h^2u_{i,j}=\frac{u_{i+1,j}+u_{i-1,j}+u_{i,j+1}+u_{i,j-1}-4u_{i,j}}{h^2}$.<br>
+(e) 5-point “plus” stencil (weights × $1/h^2$):</p>
+<pre>
+              (i,j+1): +1
+ (i-1,j): +1   (i,j): -4   (i+1,j): +1
+              (i,j-1): +1
+</pre>
+<p>(f) $\nabla_h^2u_{i,j}=\frac{4}{h^2}\left(\bar u-u_{i,j}\right)$ with $\bar u$ the average of the 4 neighbours. The mean-value formula with $r=h$ gives $\bar u_{\text{circle}}-u\approx\frac{h^2}{4}\nabla^2u$, i.e. $\nabla^2u\approx\frac4{h^2}(\bar u-u)$: the same story, with the circle sampled at its 4 grid points.</p>
+
+<h3>Task 3.5 (Round-off)</h3>
+<img class="small" src="out/task3_5.png">
+<table><tr><th>h</th><td>1e-1</td><td>1e-2</td><td>1e-3</td><td>1e-4</td><td>1e-5</td><td>1e-6</td><td>1e-7</td><td>1e-8</td><td>1e-9</td><td>1e-10</td></tr>
+<tr><th>error</th><td>7.0e-4</td><td>7.0e-6</td><td>7.0e-8</td><td>3.0e-9</td><td>7.6e-7</td><td>7.8e-5</td><td>8.8e-3</td><td>1.4</td><td>1.1e2</td><td>0.84</td></tr></table>
+<p>The error stops decreasing at $h\approx10^{-4}$. Total error $\approx\frac{h^2}{12}|f''''|+\frac{4\varepsilon|f|}{h^2}$ (each of the 3 values carries error $\sim\varepsilon|f|$, weights sum in absolute value to 4, divided by $h^2$). Minimising gives $h^{*}\approx(48\varepsilon)^{1/4}\approx3\times10^{-4}$, error $\sim10^{-8}$ — matching the data. Below that, round-off grows like $h^{-2}$ (faster than for first derivatives, where $h^{*}\sim\sqrt\varepsilon$). At $h=10^{-10}$ the three values are equal in floating point, $D_2f=0$ and the error is just $|f''(1)|=\sin 1=0.84$.</p>
+
+<h2>Chapter 4 — ODE methods</h2>
+<h3>Task 4.1 (Forward Euler experiments), $\lambda=50$</h3>
+<img src="out/task4_1.png">
+<p>(a) $u^{n+1}=(1-\lambda\Delta t)u^n$, program in <code>tasks/numerics_tasks.py</code>.<br>
+(b) Theory: stable iff $\Delta t\le 2/\lambda=0.04$. Measured $u(1)$: $\Delta t=1/30$: $5\times10^{-6}$; $1/26$: $0.12$; $1/25=0.04$: $-1$ ($g=-1$, neutral oscillation); $1/24$: $6.8$; $1/20$: $3.3\times10^3$. The largest non-blow-up step is exactly $0.04$, as predicted.<br>
+(c) At $t=1$ the exact value $e^{-50}\approx2\times10^{-22}$ is so small that absolute errors are meaningless, so we measure the relative error at $t=0.1$:</p>
+<table><tr><th>Δt</th><td>1e-2</td><td>5e-3</td><td>2.5e-3</td><td>1.25e-3</td><td>6.25e-4</td><td>3.125e-4</td></tr>
+<tr><th>rel. error</th><td>0.855</td><td>0.529</td><td>0.289</td><td>0.151</td><td>0.0767</td><td>0.0387</td></tr>
+<tr><th>ratio</th><td>—</td><td>1.62</td><td>1.83</td><td>1.92</td><td>1.96</td><td>1.98</td></tr></table>
+<p>Ratios → 2: first order.<br>
+(d) Backward Euler $u^{n+1}=u^n/(1+\lambda\Delta t)$, $g\in(0,1)$ for all $\Delta t$: no blow-up for any step ($\Delta t=0.5$ gives $u(1)=1.5\times10^{-3}$, monotone decay). It is unconditionally stable, but inaccurate for large $\Delta t$ (decays too slowly).</p>
+
+<h2>Chapter 5 — Space and time together</h2>
+<h3>Task 5.1 (1D)</h3>
+<p>(a) $\frac{du_i}{dt}=\alpha\frac{u_{i-1}-2u_i+u_{i+1}}{\Delta x^2}$. &nbsp; (b) $u_i^{n+1}=u_i^n+r\,(u_{i-1}^n-2u_i^n+u_{i+1}^n)$, &nbsp; (c) $r=\alpha\Delta t/\Delta x^2$ — the dimensionless $\alpha t/L^2$ of Task 1.2 with $t=\Delta t$, $L=\Delta x$.</p>
+
+<h3>Task 5.2 (2D update rule)</h3>
+<p>(a) $u_{i,j}^{n+1}=u_{i,j}^n+r_x(u_{i+1,j}^n-2u_{i,j}^n+u_{i-1,j}^n)+r_y(u_{i,j+1}^n-2u_{i,j}^n+u_{i,j-1}^n)$, &nbsp; $r_x=\frac{\alpha\Delta t}{\Delta x^2}$, $r_y=\frac{\alpha\Delta t}{\Delta y^2}$.<br>
+(b) $\Delta x=\Delta y=h$, $r=\alpha\Delta t/h^2$:
+$$\boxed{u_{i,j}^{n+1}=u_{i,j}^n+r\left(u_{i+1,j}^n+u_{i-1,j}^n+u_{i,j+1}^n+u_{i,j-1}^n-4u_{i,j}^n\right)}$$
+(c) Space-time stencil: the 5 values $(i,j),(i\pm1,j),(i,j\pm1)$ at level $n$ give $(i,j)$ at level $n+1$ (a “plus” at level $n$ under a single point at level $n+1$).<br>
+(d) As implemented ($u+r\,(\Sigma-4u)$): 3 additions for the neighbour sum, 1 multiplication ($4u$), 1 subtraction, 1 multiplication by $r$, 1 addition = <b>7 flops</b> (6 if written $(1-4r)u+r\Sigma$). Reads: 5 values, writes: 1. With caching of neighbouring rows, only ~1 new value is read from main memory per update (8 B read + 8 B write).</p>
+
+<h3>Task 5.3 (Interpretation)</h3>
+<p>$u_{i,j}^{n+1}=(1-4r)\,u_{i,j}^n+r\,(u_{i+1,j}^n+u_{i-1,j}^n+u_{i,j+1}^n+u_{i,j-1}^n)$, so $w_0=1-4r$, neighbour weights $r$.<br>
+(a) $w_0+4r=1$. A uniform plate $u\equiv c$ stays exactly $c$ (no spurious heating/cooling).<br>
+(b) $u^{n+1}=u^n+4r(\bar u-u^n)$: each node moves a fraction $4r$ of the way towards the average of its 4 neighbours — it warms if its surroundings are warmer, cools if colder (Section 1.4).</p>
+
+<h3>Task 5.4 (Insulated edges)</h3>
+<p>(a) Left edge $x=0$ insulated: nodes $(0,j)$, $1\le j\le N-1$, become unknowns. Ghost nodes $(-1,j)$; from the central difference $\frac{u_{1,j}-u_{-1,j}}{2\Delta x}=0$: $u_{-1,j}=u_{1,j}$, refreshed every step before the update; then the normal update is applied at $(0,j)$.<br>
+(b) Insulated meets Dirichlet: the corner has a prescribed value (Dirichlet wins), it is not updated. Two insulated edges: the corner is an unknown; use ghosts in both directions, $u_{-1,0}=u_{1,0}$ and $u_{0,-1}=u_{0,1}$ (mirror in $x$ and $y$).<br>
+(c) $u_x(0,t)=h(t)$: $\frac{u_1-u_{-1}}{2\Delta x}=h(t^n)$ ⇒ $u_{-1}^n=u_1^n-2\Delta x\,h(t^n)$.</p>
+
+<h3>Task 5.5 (Accuracy)</h3>
+<p>Scheme in PDE form: $\frac{u^{n+1}-u^n}{\Delta t}-\alpha\nabla_h^2u^n=0$. Substituting the exact solution: the time difference is $u_t+\frac{\Delta t}{2}u_{tt}+\dots$ (Example 3.3) and $\nabla_h^2u=\nabla^2u+\frac{\Delta x^2}{12}u_{xxxx}+\frac{\Delta y^2}{12}u_{yyyy}+\dots$ (Task 3.4); $u_t-\alpha\nabla^2u=0$ cancels, leaving
+$$\tau=\frac{\Delta t}{2}u_{tt}-\frac{\alpha}{12}(\Delta x^2u_{xxxx}+\Delta y^2u_{yyyy})+\dots=O(\Delta t)+O(\Delta x^2)+O(\Delta y^2).$$
+$p=1$, $q=2$; $\tau\to0$ as the grid is refined ⇒ <b>consistent</b>.</p>
+
+<h2>Chapter 6 — Stability and convergence</h2>
+<h3>Task 6.1 (Upwind)</h3>
+<p>$G=1-\nu+\nu\cos\theta-i\nu\sin\theta$. $|G|^2=(1-\nu+\nu\cos\theta)^2+\nu^2\sin^2\theta=(1-\nu)^2+2\nu(1-\nu)\cos\theta+\nu^2=1-2\nu(1-\nu)(1-\cos\theta)=1-4\nu(1-\nu)\sin^2(\theta/2)$.</p>
+
+<h3>Task 6.2 (Von Neumann, 1D)</h3>
+<p>(a) $G=1+r(e^{i\theta}-2+e^{-i\theta})=1-4r\sin^2(\theta/2)$ by (2.1) — real.<br>
+(b) $|G|$ largest at $\theta=\pi$: $G=1-4r$. Pattern $(-1)^j$: sawtooth alternating node to node.<br>
+(c) $G\le1$ always; need $1-4r\ge-1$ ⇒ $r\le\frac12$ ⇒ $\Delta t\le\frac{\Delta x^2}{2\alpha}$.</p>
+
+<h3>Task 6.3 (Von Neumann, 2D)</h3>
+<p>(a) $G(\theta,\varphi)=1-4r_x\sin^2(\theta/2)-4r_y\sin^2(\varphi/2)$.<br>
+(b) Worst mode $\theta=\varphi=\pi$: checkerboard $(-1)^{j+k}$, $G=1-4r_x-4r_y$. Stability: $1-4(r_x+r_y)\ge-1$ ⇒ $\alpha\Delta t\left(\frac1{\Delta x^2}+\frac1{\Delta y^2}\right)\le\frac12$.<br>
+(c) $\Delta x=\Delta y=h$: $\boxed{r=\frac{\alpha\Delta t}{h^2}\le\frac14}$ (enforced by our program).<br>
+(d) 2D bound is half the 1D bound ($\frac14$ vs $\frac12$). In 3D: $G_{\min}=1-12r$ ⇒ $r\le\frac16$ (in $d$ dimensions $r\le\frac1{2d}$).</p>
+
+<h3>Task 6.4 (Positivity)</h3>
+<p>Neighbour weights $r>0$; $w_0=1-4r\ge0$ ⇔ $r\le\frac14$ — identical to the von Neumann bound. If violated, $w_0<0$: a node hotter than its neighbours overshoots and becomes colder than them (and vice versa), creating new extremes that flip sign every step and grow — the checkerboard instability; the maximum principle is violated (non-physical temperatures &lt;0 or &gt;1).</p>
+
+<h3>Task 6.5 (optional) — not attempted.</h3>
+
+<h3>Task 6.6 (Counting the work)</h3>
+<p>(a) $(N+1)^2\approx N^2$ nodes ($(N-1)^2$ interior). $\Delta t=h^2/4$ ⇒ steps $=0.1/(h^2/4)=0.4N^2$.<br>
+(b) flops $\approx 7\cdot N^2\cdot0.4N^2=2.8N^4$.<br>
+(c) Doubling $N$: $2^4=16$× longer.<br>
+(d) At $10^9$ flop/s: $N=1000$: $2.8\times10^{12}$ flops ≈ 2800 s ≈ 47 min; $N=4000$: $7.2\times10^{14}$ ≈ $7.2\times10^5$ s ≈ 8.3 days.</p>
+
+<h3>Task 6.7 (Breaking it on purpose)</h3>
+<p>Case 1, $N=64$, $r=0.2625=1.05\times\frac14$ (<code>scripts/unstable.sh</code>):</p>
+<img src="../results/unstable_150.png" class="small">
+<p>After 50 steps the field still looks normal (max 1); after 150 steps a checkerboard pattern with amplitude ≈5 appears, starting near the four corners (where the initial data is least smooth: two hot edges meet a cold interior, so the high-frequency content is largest); after 300 steps values reach $\pm1.9\times10^6$. The pattern is exactly the worst mode $(-1)^{j+k}$ of Task 6.3, with $G=1-8r=-1.1$: it flips sign every step and grows by 10% per step ($1.1^{150}\approx1.6\times10^6$ — consistent with the growth observed between steps 150 and 300). With $r=0.25$ the same run is smooth (<code>results/stable_300.png</code>).</p>
+
+<h2>Chapter 7 — Verification</h2>
+<h3>Task 7.1 (Predicting the order)</h3>
+<p>$\tau=O(\Delta t)+O(h^2)$ and with $r$ fixed $\Delta t=rh^2/\alpha$, so $\tau=O(h^2)$: <b>second order in $h$</b> (the error falls by 4 when $h$ is halved).</p>
+
+<h3>Task 7.2 (Convergence study)</h3>
+<p>Test V, $T=0.05$, $r=0.2$ (makes $T/\Delta t=0.05N^2/0.2$ an integer for every $N$):</p>
+<table><tr><th>N</th><th>h</th><th>steps</th><th>‖e‖∞</th><th>‖e‖₂,ₕ</th><th>p_obs (∞)</th><th>p_obs (2,h)</th></tr>
+<tr><td>16</td><td>0.0625</td><td>64</td><td>1.6634e-3</td><td>8.3169e-4</td><td>—</td><td>—</td></tr>
+<tr><td>32</td><td>0.03125</td><td>256</td><td>4.1418e-4</td><td>2.0709e-4</td><td>2.006</td><td>2.006</td></tr>
+<tr><td>64</td><td>0.015625</td><td>1024</td><td>1.0344e-4</td><td>5.1721e-5</td><td>2.001</td><td>2.001</td></tr>
+<tr><td>128</td><td>0.0078125</td><td>4096</td><td>2.5854e-5</td><td>1.2927e-5</td><td>2.000</td><td>2.000</td></tr>
+<tr><td>256</td><td>0.00390625</td><td>16384</td><td>6.4631e-6</td><td>3.2316e-6</td><td>2.000</td><td>2.000</td></tr></table>
+<img class="small" src="../results/convergence.png">
+<p>(c) Observed order → 2.000 in both norms, in agreement with Task 7.1. (For this mode $\|e\|_\infty\approx2\|e\|_{2,h}$, as expected for a $\sin\cdot\sin$ shape: $\max=1$ vs. $L^2$ norm $=1/2$.)</p>
+
+<h2>Chapter 8 — From scheme to program</h2>
+<h3>Task 8.1 (Why not update in place?)</h3>
+<p>(a) Sweeping row by row ($i$ fastest, $j$ increasing), the west neighbour $(i-1,j)$ and south neighbour $(i,j-1)$ already hold level $n+1$ values.<br>
+(b) No: it mixes levels $n$ and $n+1$ (a Gauss–Seidel-type iteration), which is a different scheme, and the result depends on the visiting order.<br>
+(c) In parallel, processes update their parts concurrently in no defined global order, so an order-dependent update would give results depending on the decomposition and on timing — not reproducible and not equal to the serial result. With two time levels every new value depends only on level $n$, so any order (and any decomposition) gives bit-identical results — which we verify with <code>cmp</code>.</p>
+
+<h3>Task 8.2 (Surface-to-volume)</h3>
+<p>(a) Strips ($N/P$ rows each): a typical process sends 2 rows = $2N$ numbers and receives $2N$, in 2 messages sent (+2 received).<br>
+(b) Blocks ($\sqrt P\times\sqrt P$, side $N/\sqrt P$): sends $4N/\sqrt P$ numbers, receives $4N/\sqrt P$, in 4 messages sent (+4 received).<br>
+(c) Neighbour exchanges are pairwise and simultaneous, so per step
+$$T_{\text{strips}}=2\,(t_s+N\,t_w),\qquad T_{\text{blocks}}=4\left(t_s+\frac{N}{\sqrt P}t_w\right).$$
+Small $t_s$: blocks win when $4N/\sqrt P<2N$, i.e. $P>4$ (less data). Very large $t_s$: strips win (2 messages instead of 4); blocks only win when $\frac{2N t_w}{\sqrt P}(\sqrt P-2)>2t_s$, i.e. for large $N$.<br>
+(d) With $t_c$ the time per node update: $\displaystyle\frac{T_{\text{comm}}}{T_{\text{comp}}}=\frac{2(t_s+Nt_w)}{(N^2/P)\,t_c}=\frac{2P\,t_s}{N^2t_c}+\frac{2P\,t_w}{N\,t_c}$. For fixed $P$ it decreases as $N$ grows (latency part like $1/N^2$, bandwidth part like $1/N$). Communication is a perimeter, computation an area: parallelism over a slow network (large $t_s$, $t_w$) only pays off for large grids, where the computation per step outweighs the message costs.</p>
+</body>
+</html>
