@@ -13,8 +13,8 @@ for a in "${H[@]}"; do
 done
 for ((x=0; x<${#H[@]}; x++)); do for ((y=x+1; y<${#H[@]}; y++)); do
   a=${H[$x]}; b=${H[$y]}
-  echo ">> $a <-> $b ($(tailscale ping -c 1 $b 2>&1 | tail -1))"
-  tailscale ping -c 3 $b > results/pingpong/${a}_${b}.tailscale.txt 2>&1 || true
+  echo ">> $a <-> $b"
+  ssh $a tailscale ping -c 3 $b > results/pingpong/${a}_${b}.tailscale.txt 2>&1 || true
   mpirun $MCA --host $a,$b -np 2 ./pingpong > results/pingpong/${a}_${b}.csv
 done; done
 python3 scripts/fit_pingpong.py
