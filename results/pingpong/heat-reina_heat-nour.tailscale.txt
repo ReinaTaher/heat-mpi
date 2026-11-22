@@ -1,0 +1,4 @@
+pong from heat-nour (100.125.215.23) via DERP(par) in 155ms
+pong from heat-nour (100.125.215.23) via DERP(par) in 114ms
+pong from heat-nour (100.125.215.23) via DERP(par) in 188ms
+direct connection not established

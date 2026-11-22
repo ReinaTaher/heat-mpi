@@ -1,0 +1,56 @@
+{
+  "heat-carla_heat-carla": {
+    "host0": "heat-carla",
+    "host1": "heat-carla",
+    "same_vm": true,
+    "route": "same VM",
+    "ts": 4.343945000000001e-06,
+    "tw_per_byte": 1.7666741575541043e-10,
+    "bandwidth_MBps": 5660.353357884984
+  },
+  "heat-carla_heat-nour": {
+    "host0": "heat-carla",
+    "host1": "heat-nour",
+    "same_vm": false,
+    "route": "DERP (relay)",
+    "ts": 0.1031158477,
+    "tw_per_byte": -0.005398474206250001,
+    "bandwidth_MBps": -0.00018523752486253713
+  },
+  "heat-nour_heat-nour": {
+    "host0": "heat-nour",
+    "host1": "heat-nour",
+    "same_vm": true,
+    "route": "same VM",
+    "ts": 3.3498499999999998e-06,
+    "tw_per_byte": 1.7856181121859506e-10,
+    "bandwidth_MBps": 5600.3016164290675
+  },
+  "heat-reina_heat-carla": {
+    "host0": "heat-reina",
+    "host1": "heat-carla",
+    "same_vm": false,
+    "route": "direct",
+    "ts": 0.029288592015000003,
+    "tw_per_byte": 9.470340494210383e-06,
+    "bandwidth_MBps": 0.10559282431411436
+  },
+  "heat-reina_heat-nour": {
+    "host0": "heat-reina",
+    "host1": "heat-nour",
+    "same_vm": false,
+    "route": "DERP (relay)",
+    "ts": 0.0247399838,
+    "tw_per_byte": 3.071727812064035e-06,
+    "bandwidth_MBps": 0.3255496779605788
+  },
+  "heat-reina_heat-reina": {
+    "host0": "heat-reina",
+    "host1": "heat-reina",
+    "same_vm": true,
+    "route": "same VM",
+    "ts": 2.27496e-06,
+    "tw_per_byte": 9.451398179684921e-11,
+    "bandwidth_MBps": 10580.445146723643
+  }
+}

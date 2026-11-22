@@ -1,0 +1,7 @@
+pair                           route            ts [us]    BW [MB/s]
+heat-carla_heat-carla          same VM              4.3       5660.4
+heat-carla_heat-nour           DERP (relay)    103115.8         -0.0
+heat-nour_heat-nour            same VM              3.3       5600.3
+heat-reina_heat-carla          direct           29288.6          0.1
+heat-reina_heat-nour           DERP (relay)     24740.0          0.3
+heat-reina_heat-reina          same VM              2.3      10580.4

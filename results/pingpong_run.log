@@ -1,0 +1,36 @@
+>> same VM: heat-reina
+>> same VM: heat-carla
+>> same VM: heat-nour
+>> heat-reina <-> heat-carla
+>> heat-reina <-> heat-nour
+mpirun: Forwarding signal 18 to job
+--------------------------------------------------------------------------
+WARNING: Open MPI failed to TCP connect to a peer MPI process.  This
+should not happen.
+
+Your Open MPI job may now hang or fail.
+
+  Local host: heat-nour
+  PID:        3869
+  Message:    connect() to 100.119.100.70:1024 failed
+  Error:      Operation now in progress (115)
+--------------------------------------------------------------------------
+>> heat-carla <-> heat-nour
+--------------------------------------------------------------------------
+ORTE has lost communication with a remote daemon.
+
+  HNP daemon   : [[8923,0],0] on node heat-reina
+  Remote daemon: [[8923,0],2] on node heat-nour
+
+This is usually due to either a failure of the TCP network
+connection to the node, or possibly an internal failure of
+the daemon itself. We cannot recover from this failure, and
+therefore will terminate the job.
+--------------------------------------------------------------------------
+pair                           route            ts [us]    BW [MB/s]
+heat-carla_heat-carla          same VM              4.3       5660.4
+heat-carla_heat-nour           DERP (relay)    103115.8          nan
+heat-nour_heat-nour            same VM              3.3       5600.3
+heat-reina_heat-carla          direct           29288.6          nan
+heat-reina_heat-nour           DERP (relay)     24740.0          nan
+heat-reina_heat-reina          same VM              2.3      10580.4

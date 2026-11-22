@@ -1,0 +1,294 @@
+exp=baseline host=heat-reina rep=1 case=2 decomp=serial P=1 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.169367 t_comp=0.169367 t_comm=0.000000
+exp=baseline host=heat-reina rep=2 case=2 decomp=serial P=1 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.137293 t_comp=0.137293 t_comm=0.000000
+exp=baseline host=heat-reina rep=3 case=2 decomp=serial P=1 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.223826 t_comp=0.223826 t_comm=0.000000
+exp=baseline host=heat-reina rep=1 case=2 decomp=serial P=1 N=1024 r=0.24 dt=2.28882e-07 steps=500 T=0.000114441 t_total=0.159882 t_comp=0.159882 t_comm=0.000000
+exp=baseline host=heat-reina rep=2 case=2 decomp=serial P=1 N=1024 r=0.24 dt=2.28882e-07 steps=500 T=0.000114441 t_total=0.449953 t_comp=0.449953 t_comm=0.000000
+exp=baseline host=heat-reina rep=3 case=2 decomp=serial P=1 N=1024 r=0.24 dt=2.28882e-07 steps=500 T=0.000114441 t_total=0.542948 t_comp=0.542948 t_comm=0.000000
+exp=baseline host=heat-reina rep=1 case=2 decomp=serial P=1 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=0.833111 t_comp=0.833111 t_comm=0.000000
+exp=baseline host=heat-reina rep=2 case=2 decomp=serial P=1 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=0.838027 t_comp=0.838027 t_comm=0.000000
+exp=baseline host=heat-reina rep=3 case=2 decomp=serial P=1 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=0.827836 t_comp=0.827836 t_comm=0.000000
+exp=baseline host=heat-reina rep=1 case=2 decomp=serial P=1 N=4096 r=0.24 dt=1.43051e-08 steps=500 T=7.15256e-06 t_total=3.561439 t_comp=3.561439 t_comm=0.000000
+exp=baseline host=heat-reina rep=2 case=2 decomp=serial P=1 N=4096 r=0.24 dt=1.43051e-08 steps=500 T=7.15256e-06 t_total=3.743640 t_comp=3.743640 t_comm=0.000000
+exp=baseline host=heat-reina rep=3 case=2 decomp=serial P=1 N=4096 r=0.24 dt=1.43051e-08 steps=500 T=7.15256e-06 t_total=4.721058 t_comp=4.721058 t_comm=0.000000
+exp=baseline host=heat-reina rep=1 case=2 decomp=serial P=1 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=19.600550 t_comp=19.600550 t_comm=0.000000
+exp=baseline host=heat-reina rep=2 case=2 decomp=serial P=1 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=21.566270 t_comp=21.566270 t_comm=0.000000
+exp=baseline host=heat-reina rep=3 case=2 decomp=serial P=1 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=22.990837 t_comp=22.990837 t_comm=0.000000
+exp=baseline host=heat-carla rep=1 case=2 decomp=serial P=1 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.060142 t_comp=0.060142 t_comm=0.000000
+exp=baseline host=heat-carla rep=2 case=2 decomp=serial P=1 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.063830 t_comp=0.063830 t_comm=0.000000
+exp=baseline host=heat-carla rep=3 case=2 decomp=serial P=1 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.066600 t_comp=0.066600 t_comm=0.000000
+exp=baseline host=heat-carla rep=1 case=2 decomp=serial P=1 N=1024 r=0.24 dt=2.28882e-07 steps=500 T=0.000114441 t_total=0.369665 t_comp=0.369665 t_comm=0.000000
+exp=baseline host=heat-carla rep=2 case=2 decomp=serial P=1 N=1024 r=0.24 dt=2.28882e-07 steps=500 T=0.000114441 t_total=0.305150 t_comp=0.305150 t_comm=0.000000
+exp=baseline host=heat-carla rep=3 case=2 decomp=serial P=1 N=1024 r=0.24 dt=2.28882e-07 steps=500 T=0.000114441 t_total=0.345755 t_comp=0.345755 t_comm=0.000000
+exp=baseline host=heat-carla rep=1 case=2 decomp=serial P=1 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=1.699836 t_comp=1.699836 t_comm=0.000000
+exp=baseline host=heat-carla rep=2 case=2 decomp=serial P=1 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=1.716676 t_comp=1.716676 t_comm=0.000000
+exp=baseline host=heat-carla rep=3 case=2 decomp=serial P=1 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=1.758918 t_comp=1.758918 t_comm=0.000000
+exp=baseline host=heat-carla rep=1 case=2 decomp=serial P=1 N=4096 r=0.24 dt=1.43051e-08 steps=500 T=7.15256e-06 t_total=7.284940 t_comp=7.284940 t_comm=0.000000
+exp=baseline host=heat-carla rep=2 case=2 decomp=serial P=1 N=4096 r=0.24 dt=1.43051e-08 steps=500 T=7.15256e-06 t_total=7.347966 t_comp=7.347966 t_comm=0.000000
+exp=baseline host=heat-carla rep=3 case=2 decomp=serial P=1 N=4096 r=0.24 dt=1.43051e-08 steps=500 T=7.15256e-06 t_total=7.724535 t_comp=7.724535 t_comm=0.000000
+exp=baseline host=heat-carla rep=1 case=2 decomp=serial P=1 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=28.929380 t_comp=28.929380 t_comm=0.000000
+exp=baseline host=heat-carla rep=2 case=2 decomp=serial P=1 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=29.386344 t_comp=29.386344 t_comm=0.000000
+exp=baseline host=heat-carla rep=3 case=2 decomp=serial P=1 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=28.715194 t_comp=28.715194 t_comm=0.000000
+# 2026-11-22 20:08:44 HOSTS=heat-reina heat-carla heat-nour SLOTS=8 STEPS=20 R=0.24
+exp=strong map=node rep=1 case=2 decomp=strips P=1 N=512 r=0.24 dt=9.15527e-07 steps=20 T=1.83105e-05 t_total=0.013891 t_comp=0.013888 t_comm=0.000002
+exp=strong map=node rep=1 case=2 decomp=blocks P=1 N=512 r=0.24 dt=9.15527e-07 steps=20 T=1.83105e-05 t_total=0.013291 t_comp=0.013286 t_comm=0.000003 Px=1 Py=1
+exp=strong map=node rep=1 case=2 decomp=strips P=2 N=512 r=0.24 dt=9.15527e-07 steps=20 T=1.83105e-05 t_total=30.674810 t_comp=0.005596 t_comm=30.671000
+exp=strong map=node rep=1 case=2 decomp=blocks P=2 N=512 r=0.24 dt=9.15527e-07 steps=20 T=1.83105e-05 t_total=9.214868 t_comp=0.005269 t_comm=9.209595 Px=1 Py=2
+exp=strong map=node rep=1 case=2 decomp=strips P=3 N=512 r=0.24 dt=9.15527e-07 steps=20 T=1.83105e-05 t_total=37.781724 t_comp=0.020755 t_comm=37.778543
+exp=strong map=node rep=1 case=2 decomp=blocks P=3 N=512 r=0.24 dt=9.15527e-07 steps=20 T=1.83105e-05 t_total=219.561018 t_comp=0.010821 t_comm=219.559667 Px=1 Py=3
+# 2026-11-22 20:32:31 HOSTS=heat-reina heat-carla heat-nour SLOTS=8 STEPS=20 R=0.24
+exp=strong map=slot rep=1 case=2 decomp=strips P=5 N=512 r=0.24 dt=9.15527e-07 steps=20 T=1.83105e-05 t_total=22.767806 t_comp=0.002549 t_comm=22.766154
+# 2026-11-22 20:33:38 HOSTS=heat-reina heat-carla heat-nour SLOTS=8 STEPS=20 R=0.24
+# 2026-11-22 20:35:54 HOSTS=heat-nour SLOTS=8 STEPS=500 R=0.24
+# 2026-11-22 20:38:18 HOSTS=heat-reina SLOTS=4 STEPS=500 R=0.24
+exp=strong map=slot rep=1 case=2 decomp=strips P=1 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.128547 t_comp=0.128505 t_comm=0.000023
+exp=strong map=slot rep=2 case=2 decomp=strips P=1 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.094818 t_comp=0.094787 t_comm=0.000015
+exp=strong map=slot rep=3 case=2 decomp=strips P=1 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.138114 t_comp=0.138083 t_comm=0.000016
+exp=strong map=slot rep=1 case=2 decomp=blocks P=1 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.136261 t_comp=0.136224 t_comm=0.000021 Px=1 Py=1
+exp=strong map=slot rep=2 case=2 decomp=blocks P=1 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.156186 t_comp=0.156148 t_comm=0.000021 Px=1 Py=1
+exp=strong map=slot rep=3 case=2 decomp=blocks P=1 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.165423 t_comp=0.165360 t_comm=0.000030 Px=1 Py=1
+exp=strong map=slot rep=1 case=2 decomp=strips P=2 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.022662 t_comp=0.021301 t_comm=0.002022
+exp=strong map=slot rep=2 case=2 decomp=strips P=2 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.022880 t_comp=0.021643 t_comm=0.001321
+exp=strong map=slot rep=3 case=2 decomp=strips P=2 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.024349 t_comp=0.023080 t_comm=0.001354
+exp=strong map=slot rep=1 case=2 decomp=blocks P=2 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.022718 t_comp=0.021633 t_comm=0.001203 Px=1 Py=2
+exp=strong map=slot rep=2 case=2 decomp=blocks P=2 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.022442 t_comp=0.021064 t_comm=0.001818 Px=1 Py=2
+exp=strong map=slot rep=3 case=2 decomp=blocks P=2 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.022134 t_comp=0.020969 t_comm=0.001215 Px=1 Py=2
+exp=strong map=slot rep=1 case=2 decomp=strips P=3 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.023588 t_comp=0.021755 t_comm=0.003214
+exp=strong map=slot rep=2 case=2 decomp=strips P=3 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.022734 t_comp=0.021039 t_comm=0.001983
+exp=strong map=slot rep=3 case=2 decomp=strips P=3 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.020261 t_comp=0.017732 t_comm=0.005075
+exp=strong map=slot rep=1 case=2 decomp=blocks P=3 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.029502 t_comp=0.024876 t_comm=0.006724 Px=1 Py=3
+exp=strong map=slot rep=2 case=2 decomp=blocks P=3 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.022793 t_comp=0.021056 t_comm=0.001950 Px=1 Py=3
+exp=strong map=slot rep=3 case=2 decomp=blocks P=3 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.022925 t_comp=0.021172 t_comm=0.002099 Px=1 Py=3
+exp=strong map=slot rep=1 case=2 decomp=strips P=4 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.031318 t_comp=0.022531 t_comm=0.014522
+exp=strong map=slot rep=2 case=2 decomp=strips P=4 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.028984 t_comp=0.017783 t_comm=0.014241
+exp=strong map=slot rep=3 case=2 decomp=strips P=4 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.030523 t_comp=0.020285 t_comm=0.012746
+exp=strong map=slot rep=1 case=2 decomp=blocks P=4 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.030047 t_comp=0.020948 t_comm=0.012643 Px=2 Py=2
+exp=strong map=slot rep=2 case=2 decomp=blocks P=4 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.032837 t_comp=0.021737 t_comm=0.015870 Px=2 Py=2
+exp=strong map=slot rep=3 case=2 decomp=blocks P=4 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.040451 t_comp=0.019396 t_comm=0.023235 Px=2 Py=2
+exp=strong map=slot rep=1 case=2 decomp=strips P=1 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=0.915178 t_comp=0.915107 t_comm=0.000041
+exp=strong map=slot rep=2 case=2 decomp=strips P=1 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=0.932224 t_comp=0.932129 t_comm=0.000038
+exp=strong map=slot rep=3 case=2 decomp=strips P=1 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=0.876911 t_comp=0.876831 t_comm=0.000043
+exp=strong map=slot rep=1 case=2 decomp=blocks P=1 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=0.887637 t_comp=0.887527 t_comm=0.000072 Px=1 Py=1
+exp=strong map=slot rep=2 case=2 decomp=blocks P=1 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=1.166178 t_comp=1.165957 t_comm=0.000139 Px=1 Py=1
+exp=strong map=slot rep=3 case=2 decomp=blocks P=1 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=1.379113 t_comp=1.378745 t_comm=0.000291 Px=1 Py=1
+exp=strong map=slot rep=1 case=2 decomp=strips P=2 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=1.172723 t_comp=1.149003 t_comm=0.064773
+exp=strong map=slot rep=2 case=2 decomp=strips P=2 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=1.057253 t_comp=1.034641 t_comm=0.024415
+exp=strong map=slot rep=3 case=2 decomp=strips P=2 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=1.135389 t_comp=1.112499 t_comm=0.024365
+exp=strong map=slot rep=1 case=2 decomp=blocks P=2 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=1.125228 t_comp=1.100679 t_comm=0.024643 Px=1 Py=2
+exp=strong map=slot rep=2 case=2 decomp=blocks P=2 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=1.169192 t_comp=1.140762 t_comm=0.036257 Px=1 Py=2
+exp=strong map=slot rep=3 case=2 decomp=blocks P=2 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=1.090458 t_comp=1.069673 t_comm=0.024441 Px=1 Py=2
+exp=strong map=slot rep=1 case=2 decomp=strips P=3 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=0.987972 t_comp=0.959189 t_comm=0.044204
+exp=strong map=slot rep=2 case=2 decomp=strips P=3 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=0.995190 t_comp=0.964600 t_comm=0.050184
+exp=strong map=slot rep=3 case=2 decomp=strips P=3 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=1.033933 t_comp=1.001684 t_comm=0.035285
+exp=strong map=slot rep=1 case=2 decomp=blocks P=3 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=1.062011 t_comp=1.033273 t_comm=0.033387 Px=1 Py=3
+exp=strong map=slot rep=2 case=2 decomp=blocks P=3 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=1.048403 t_comp=1.010686 t_comm=0.044337 Px=1 Py=3
+exp=strong map=slot rep=3 case=2 decomp=blocks P=3 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=1.068793 t_comp=1.033367 t_comm=0.040228 Px=1 Py=3
+exp=strong map=slot rep=1 case=2 decomp=strips P=4 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=1.010202 t_comp=0.964855 t_comm=0.061908
+exp=strong map=slot rep=2 case=2 decomp=strips P=4 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=1.055210 t_comp=1.016056 t_comm=0.069952
+exp=strong map=slot rep=3 case=2 decomp=strips P=4 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=1.090727 t_comp=1.037281 t_comm=0.081873
+exp=strong map=slot rep=1 case=2 decomp=blocks P=4 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=0.987451 t_comp=0.935704 t_comm=0.081584 Px=2 Py=2
+exp=strong map=slot rep=2 case=2 decomp=blocks P=4 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=1.023577 t_comp=0.968347 t_comm=0.061983 Px=2 Py=2
+exp=strong map=slot rep=3 case=2 decomp=blocks P=4 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=1.025565 t_comp=0.952188 t_comm=0.096254 Px=2 Py=2
+exp=strong map=slot rep=1 case=2 decomp=strips P=1 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=24.338271 t_comp=24.337677 t_comm=0.000359
+exp=strong map=slot rep=2 case=2 decomp=strips P=1 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=24.297010 t_comp=24.296435 t_comm=0.000333
+exp=strong map=slot rep=3 case=2 decomp=strips P=1 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=23.660282 t_comp=23.659761 t_comm=0.000294
+exp=strong map=slot rep=1 case=2 decomp=blocks P=1 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=22.507164 t_comp=22.506381 t_comm=0.000550 Px=1 Py=1
+exp=strong map=slot rep=2 case=2 decomp=blocks P=1 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=22.028280 t_comp=22.027471 t_comm=0.000555 Px=1 Py=1
+exp=strong map=slot rep=3 case=2 decomp=blocks P=1 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=21.918654 t_comp=21.917758 t_comm=0.000655 Px=1 Py=1
+exp=strong map=slot rep=1 case=2 decomp=strips P=2 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=17.193774 t_comp=17.104248 t_comm=0.113070
+exp=strong map=slot rep=2 case=2 decomp=strips P=2 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=16.710305 t_comp=16.641868 t_comm=0.084426
+exp=strong map=slot rep=3 case=2 decomp=strips P=2 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=16.620575 t_comp=16.552552 t_comm=0.084121
+exp=strong map=slot rep=1 case=2 decomp=blocks P=2 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=17.384958 t_comp=17.293168 t_comm=0.140484 Px=1 Py=2
+exp=strong map=slot rep=2 case=2 decomp=blocks P=2 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=17.861889 t_comp=17.744568 t_comm=0.117553 Px=1 Py=2
+exp=strong map=slot rep=3 case=2 decomp=blocks P=2 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=16.474401 t_comp=16.400213 t_comm=0.081709 Px=1 Py=2
+exp=strong map=slot rep=1 case=2 decomp=strips P=3 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=16.357724 t_comp=16.222990 t_comm=0.177537
+exp=strong map=slot rep=2 case=2 decomp=strips P=3 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=17.691767 t_comp=17.515916 t_comm=0.215830
+# 2026-11-22 20:44:08 HOSTS=heat-nour SLOTS=8 STEPS=500 R=0.24
+# 2026-11-22 20:47:16 HOSTS=heat-reina SLOTS=4 STEPS=500 R=0.24
+exp=strong map=slot rep=1 case=2 decomp=strips P=1 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.127100 t_comp=0.127068 t_comm=0.000016
+exp=strong map=slot rep=2 case=2 decomp=strips P=1 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.106462 t_comp=0.106419 t_comm=0.000015
+exp=strong map=slot rep=3 case=2 decomp=strips P=1 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.039731 t_comp=0.039703 t_comm=0.000013
+exp=strong map=slot rep=1 case=2 decomp=blocks P=1 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.158720 t_comp=0.158683 t_comm=0.000021 Px=1 Py=1
+exp=strong map=slot rep=2 case=2 decomp=blocks P=1 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.142596 t_comp=0.142560 t_comm=0.000021 Px=1 Py=1
+exp=strong map=slot rep=3 case=2 decomp=blocks P=1 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.148560 t_comp=0.148525 t_comm=0.000021 Px=1 Py=1
+exp=strong map=slot rep=1 case=2 decomp=strips P=2 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.021742 t_comp=0.020505 t_comm=0.001264
+exp=strong map=slot rep=2 case=2 decomp=strips P=2 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.023389 t_comp=0.022123 t_comm=0.001275
+exp=strong map=slot rep=3 case=2 decomp=strips P=2 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.022048 t_comp=0.020838 t_comm=0.001455
+exp=strong map=slot rep=1 case=2 decomp=blocks P=2 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.023383 t_comp=0.021729 t_comm=0.001956 Px=1 Py=2
+exp=strong map=slot rep=2 case=2 decomp=blocks P=2 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.022816 t_comp=0.021425 t_comm=0.001556 Px=1 Py=2
+exp=strong map=slot rep=3 case=2 decomp=blocks P=2 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.023267 t_comp=0.021635 t_comm=0.002082 Px=1 Py=2
+exp=strong map=slot rep=1 case=2 decomp=strips P=3 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.023121 t_comp=0.020999 t_comm=0.002477
+exp=strong map=slot rep=2 case=2 decomp=strips P=3 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.021458 t_comp=0.019748 t_comm=0.001961
+exp=strong map=slot rep=3 case=2 decomp=strips P=3 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.022022 t_comp=0.018949 t_comm=0.004068
+exp=strong map=slot rep=1 case=2 decomp=blocks P=3 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.020848 t_comp=0.019082 t_comm=0.002751 Px=1 Py=3
+exp=strong map=slot rep=2 case=2 decomp=blocks P=3 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.020791 t_comp=0.018873 t_comm=0.002673 Px=1 Py=3
+exp=strong map=slot rep=3 case=2 decomp=blocks P=3 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.023469 t_comp=0.021501 t_comm=0.002379 Px=1 Py=3
+exp=strong map=slot rep=1 case=2 decomp=strips P=4 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.029547 t_comp=0.019478 t_comm=0.012886
+exp=strong map=slot rep=2 case=2 decomp=strips P=4 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.029359 t_comp=0.019765 t_comm=0.013069
+exp=strong map=slot rep=3 case=2 decomp=strips P=4 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.029107 t_comp=0.018532 t_comm=0.014108
+exp=strong map=slot rep=1 case=2 decomp=blocks P=4 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.030119 t_comp=0.021355 t_comm=0.015395 Px=2 Py=2
+exp=strong map=slot rep=2 case=2 decomp=blocks P=4 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.029120 t_comp=0.020753 t_comm=0.015073 Px=2 Py=2
+exp=strong map=slot rep=3 case=2 decomp=blocks P=4 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.029504 t_comp=0.018260 t_comm=0.014451 Px=2 Py=2
+exp=strong map=slot rep=1 case=2 decomp=strips P=1 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=0.923709 t_comp=0.923629 t_comm=0.000042
+exp=strong map=slot rep=2 case=2 decomp=strips P=1 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=0.860649 t_comp=0.860539 t_comm=0.000051
+exp=strong map=slot rep=3 case=2 decomp=strips P=1 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=0.875678 t_comp=0.875608 t_comm=0.000039
+exp=strong map=slot rep=1 case=2 decomp=blocks P=1 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=0.871519 t_comp=0.871374 t_comm=0.000071 Px=1 Py=1
+exp=strong map=slot rep=2 case=2 decomp=blocks P=1 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=1.066069 t_comp=1.065916 t_comm=0.000109 Px=1 Py=1
+exp=strong map=slot rep=3 case=2 decomp=blocks P=1 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=1.266653 t_comp=1.266375 t_comm=0.000186 Px=1 Py=1
+exp=strong map=slot rep=1 case=2 decomp=strips P=2 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=0.892596 t_comp=0.875610 t_comm=0.027311
+exp=strong map=slot rep=2 case=2 decomp=strips P=2 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=0.917852 t_comp=0.901928 t_comm=0.043285
+exp=strong map=slot rep=3 case=2 decomp=strips P=2 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=0.919442 t_comp=0.903481 t_comm=0.023899
+exp=strong map=slot rep=1 case=2 decomp=blocks P=2 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=0.947417 t_comp=0.931346 t_comm=0.044649 Px=1 Py=2
+exp=strong map=slot rep=2 case=2 decomp=blocks P=2 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=0.931624 t_comp=0.911546 t_comm=0.021175 Px=1 Py=2
+exp=strong map=slot rep=3 case=2 decomp=blocks P=2 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=0.943722 t_comp=0.921693 t_comm=0.031381 Px=1 Py=2
+exp=strong map=slot rep=1 case=2 decomp=strips P=3 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=0.951064 t_comp=0.850612 t_comm=0.118974
+exp=strong map=slot rep=2 case=2 decomp=strips P=3 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=0.961289 t_comp=0.887339 t_comm=0.106700
+exp=strong map=slot rep=3 case=2 decomp=strips P=3 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=0.943871 t_comp=0.849649 t_comm=0.100431
+exp=strong map=slot rep=1 case=2 decomp=blocks P=3 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=0.975206 t_comp=0.888529 t_comm=0.100962 Px=1 Py=3
+exp=strong map=slot rep=2 case=2 decomp=blocks P=3 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=0.962917 t_comp=0.873400 t_comm=0.104501 Px=1 Py=3
+exp=strong map=slot rep=3 case=2 decomp=blocks P=3 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=0.960261 t_comp=0.872552 t_comm=0.104177 Px=1 Py=3
+exp=strong map=slot rep=1 case=2 decomp=strips P=4 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=0.952803 t_comp=0.924792 t_comm=0.154192
+exp=strong map=slot rep=2 case=2 decomp=strips P=4 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=1.035470 t_comp=1.010764 t_comm=0.228290
+exp=strong map=slot rep=3 case=2 decomp=strips P=4 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=0.946968 t_comp=0.918355 t_comm=0.145471
+exp=strong map=slot rep=1 case=2 decomp=blocks P=4 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=0.929126 t_comp=0.859141 t_comm=0.105199 Px=2 Py=2
+exp=strong map=slot rep=2 case=2 decomp=blocks P=4 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=0.955286 t_comp=0.908146 t_comm=0.183693 Px=2 Py=2
+exp=strong map=slot rep=3 case=2 decomp=blocks P=4 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=0.964733 t_comp=0.912299 t_comm=0.186627 Px=2 Py=2
+exp=strong map=slot rep=1 case=2 decomp=strips P=1 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=20.456061 t_comp=20.455616 t_comm=0.000266
+exp=strong map=slot rep=2 case=2 decomp=strips P=1 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=20.393069 t_comp=20.392580 t_comm=0.000257
+exp=strong map=slot rep=3 case=2 decomp=strips P=1 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=20.418754 t_comp=20.418290 t_comm=0.000238
+exp=strong map=slot rep=1 case=2 decomp=blocks P=1 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=20.528828 t_comp=20.528223 t_comm=0.000383 Px=1 Py=1
+exp=strong map=slot rep=2 case=2 decomp=blocks P=1 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=20.418360 t_comp=20.417689 t_comm=0.000455 Px=1 Py=1
+exp=strong map=slot rep=3 case=2 decomp=blocks P=1 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=20.548277 t_comp=20.547716 t_comm=0.000382 Px=1 Py=1
+exp=strong map=slot rep=1 case=2 decomp=strips P=2 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=15.134580 t_comp=15.039425 t_comm=0.096770
+exp=strong map=slot rep=2 case=2 decomp=strips P=2 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=15.224079 t_comp=15.135898 t_comm=0.093129
+exp=strong map=slot rep=3 case=2 decomp=strips P=2 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=15.171964 t_comp=15.090400 t_comm=0.082106
+exp=strong map=slot rep=1 case=2 decomp=blocks P=2 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=15.245181 t_comp=15.163914 t_comm=0.120087 Px=1 Py=2
+exp=strong map=slot rep=2 case=2 decomp=blocks P=2 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=15.184386 t_comp=15.130808 t_comm=0.108548 Px=1 Py=2
+exp=strong map=slot rep=3 case=2 decomp=blocks P=2 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=15.150733 t_comp=15.092052 t_comm=0.090261 Px=1 Py=2
+exp=strong map=slot rep=1 case=2 decomp=strips P=3 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=15.611001 t_comp=15.087430 t_comm=0.676409
+exp=strong map=slot rep=2 case=2 decomp=strips P=3 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=15.650832 t_comp=15.155198 t_comm=0.620810
+exp=strong map=slot rep=3 case=2 decomp=strips P=3 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=15.815474 t_comp=15.272812 t_comm=0.776175
+exp=strong map=slot rep=1 case=2 decomp=blocks P=3 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=15.683075 t_comp=15.259912 t_comm=0.635534 Px=1 Py=3
+exp=strong map=slot rep=2 case=2 decomp=blocks P=3 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=15.632879 t_comp=15.189818 t_comm=0.596144 Px=1 Py=3
+exp=strong map=slot rep=3 case=2 decomp=blocks P=3 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=15.656188 t_comp=15.275685 t_comm=0.745796 Px=1 Py=3
+exp=strong map=slot rep=1 case=2 decomp=strips P=4 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=15.561366 t_comp=15.104188 t_comm=0.558317
+exp=strong map=slot rep=2 case=2 decomp=strips P=4 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=15.456231 t_comp=14.994126 t_comm=0.639042
+exp=strong map=slot rep=3 case=2 decomp=strips P=4 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=15.635409 t_comp=15.205606 t_comm=0.525989
+exp=strong map=slot rep=1 case=2 decomp=blocks P=4 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=15.811506 t_comp=14.254738 t_comm=1.803361 Px=2 Py=2
+exp=strong map=slot rep=2 case=2 decomp=blocks P=4 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=15.900392 t_comp=15.318422 t_comm=0.746414 Px=2 Py=2
+exp=strong map=slot rep=3 case=2 decomp=blocks P=4 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=15.887154 t_comp=15.213321 t_comm=0.798950 Px=2 Py=2
+# 2026-11-22 21:06:39 HOSTS=heat-nour SLOTS=8 STEPS=500 R=0.24
+exp=baseline host=heat-nour rep=1 case=2 decomp=serial P=1 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.055024 t_comp=0.055024 t_comm=0.000000
+exp=baseline host=heat-nour rep=2 case=2 decomp=serial P=1 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.056177 t_comp=0.056177 t_comm=0.000000
+exp=baseline host=heat-nour rep=3 case=2 decomp=serial P=1 N=512 r=0.24 dt=9.15527e-07 steps=500 T=0.000457764 t_total=0.068471 t_comp=0.068471 t_comm=0.000000
+exp=baseline host=heat-nour rep=1 case=2 decomp=serial P=1 N=1024 r=0.24 dt=2.28882e-07 steps=500 T=0.000114441 t_total=0.443570 t_comp=0.443570 t_comm=0.000000
+exp=baseline host=heat-nour rep=2 case=2 decomp=serial P=1 N=1024 r=0.24 dt=2.28882e-07 steps=500 T=0.000114441 t_total=0.411663 t_comp=0.411663 t_comm=0.000000
+exp=baseline host=heat-nour rep=3 case=2 decomp=serial P=1 N=1024 r=0.24 dt=2.28882e-07 steps=500 T=0.000114441 t_total=0.426219 t_comp=0.426219 t_comm=0.000000
+exp=baseline host=heat-nour rep=1 case=2 decomp=serial P=1 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=1.956345 t_comp=1.956345 t_comm=0.000000
+exp=baseline host=heat-nour rep=2 case=2 decomp=serial P=1 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=1.946505 t_comp=1.946505 t_comm=0.000000
+exp=baseline host=heat-nour rep=3 case=2 decomp=serial P=1 N=2048 r=0.24 dt=5.72205e-08 steps=500 T=2.86102e-05 t_total=2.433523 t_comp=2.433523 t_comm=0.000000
+exp=baseline host=heat-nour rep=1 case=2 decomp=serial P=1 N=4096 r=0.24 dt=1.43051e-08 steps=500 T=7.15256e-06 t_total=8.899841 t_comp=8.899841 t_comm=0.000000
+exp=baseline host=heat-nour rep=2 case=2 decomp=serial P=1 N=4096 r=0.24 dt=1.43051e-08 steps=500 T=7.15256e-06 t_total=8.460444 t_comp=8.460444 t_comm=0.000000
+exp=baseline host=heat-nour rep=3 case=2 decomp=serial P=1 N=4096 r=0.24 dt=1.43051e-08 steps=500 T=7.15256e-06 t_total=8.090317 t_comp=8.090317 t_comm=0.000000
+exp=baseline host=heat-nour rep=1 case=2 decomp=serial P=1 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=33.277506 t_comp=33.277506 t_comm=0.000000
+exp=baseline host=heat-nour rep=2 case=2 decomp=serial P=1 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=32.604703 t_comp=32.604703 t_comm=0.000000
+exp=baseline host=heat-nour rep=3 case=2 decomp=serial P=1 N=8192 r=0.24 dt=3.57628e-09 steps=500 T=1.78814e-06 t_total=32.512515 t_comp=32.512515 t_comm=0.000000
+# 2026-11-22 21:09:27 HOSTS=heat-reina heat-carla heat-nour SLOTS=8 STEPS=5 R=0.24
+exp=strong map=node rep=1 case=2 decomp=strips P=2 N=512 r=0.24 dt=9.15527e-07 steps=5 T=4.57764e-06 t_total=10.003059 t_comp=0.000984 t_comm=10.002485
+exp=strong map=node rep=1 case=2 decomp=blocks P=2 N=512 r=0.24 dt=9.15527e-07 steps=5 T=4.57764e-06 t_total=18.483588 t_comp=0.001734 t_comm=18.481853 Px=1 Py=2
+# 2026-11-22 22:09:16 HOSTS=heat-reina heat-carla heat-nour SLOTS=8 STEPS=10 R=0.24
+exp=strong map=node rep=1 case=2 decomp=strips P=1 N=512 r=0.24 dt=9.15527e-07 steps=10 T=9.15527e-06 t_total=0.002344 t_comp=0.002343 t_comm=0.000001
+exp=strong map=node rep=1 case=2 decomp=blocks P=1 N=512 r=0.24 dt=9.15527e-07 steps=10 T=9.15527e-06 t_total=0.002341 t_comp=0.002338 t_comm=0.000002 Px=1 Py=1
+exp=strong map=node rep=1 case=2 decomp=strips P=2 N=512 r=0.24 dt=9.15527e-07 steps=10 T=9.15527e-06 t_total=5.115810 t_comp=0.003545 t_comm=5.114694
+exp=strong map=node rep=1 case=2 decomp=blocks P=2 N=512 r=0.24 dt=9.15527e-07 steps=10 T=9.15527e-06 t_total=3.637172 t_comp=0.002839 t_comm=3.636243 Px=1 Py=2
+exp=strong map=node rep=1 case=2 decomp=strips P=3 N=512 r=0.24 dt=9.15527e-07 steps=10 T=9.15527e-06 t_total=138.615239 t_comp=0.003364 t_comm=138.613993
+exp=strong map=node rep=1 case=2 decomp=blocks P=3 N=512 r=0.24 dt=9.15527e-07 steps=10 T=9.15527e-06 t_total=14.767784 t_comp=0.006219 t_comm=14.765526 Px=1 Py=3
+exp=strong map=node rep=1 case=2 decomp=strips P=4 N=512 r=0.24 dt=9.15527e-07 steps=10 T=9.15527e-06 t_total=70.651334 t_comp=0.001823 t_comm=70.650357
+exp=strong map=node rep=1 case=2 decomp=blocks P=4 N=512 r=0.24 dt=9.15527e-07 steps=10 T=9.15527e-06 t_total=11.034907 t_comp=0.001318 t_comm=11.034478 Px=2 Py=2
+exp=strong map=node rep=1 case=2 decomp=strips P=5 N=512 r=0.24 dt=9.15527e-07 steps=10 T=9.15527e-06 t_total=8.415277 t_comp=0.001192 t_comm=8.414944
+exp=strong map=node rep=1 case=2 decomp=blocks P=5 N=512 r=0.24 dt=9.15527e-07 steps=10 T=9.15527e-06 t_total=12.866366 t_comp=0.001907 t_comm=12.865032 Px=1 Py=5
+# 2026-11-22 22:59:21 HOSTS=heat-reina heat-carla heat-nour SLOTS=8 STEPS=10 R=0.24
+exp=strong map=node rep=1 case=2 decomp=strips P=6 N=512 r=0.24 dt=9.15527e-07 steps=10 T=9.15527e-06 t_total=13.634501 t_comp=0.000958 t_comm=13.634043
+exp=strong map=node rep=1 case=2 decomp=blocks P=6 N=512 r=0.24 dt=9.15527e-07 steps=10 T=9.15527e-06 t_total=4.245598 t_comp=0.001520 t_comm=4.244366 Px=2 Py=3
+exp=strong map=node rep=1 case=2 decomp=strips P=7 N=512 r=0.24 dt=9.15527e-07 steps=10 T=9.15527e-06 t_total=7.634930 t_comp=0.000675 t_comm=7.634643
+exp=strong map=node rep=1 case=2 decomp=blocks P=7 N=512 r=0.24 dt=9.15527e-07 steps=10 T=9.15527e-06 t_total=3.479941 t_comp=0.000733 t_comm=3.479633 Px=1 Py=7
+exp=strong map=node rep=1 case=2 decomp=strips P=8 N=512 r=0.24 dt=9.15527e-07 steps=10 T=9.15527e-06 t_total=16.213037 t_comp=0.000793 t_comm=16.212517
+exp=strong map=node rep=1 case=2 decomp=blocks P=8 N=512 r=0.24 dt=9.15527e-07 steps=10 T=9.15527e-06 t_total=4.402001 t_comp=0.000779 t_comm=4.401661 Px=2 Py=4
+# 2026-11-22 23:48:23 HOSTS=heat-reina heat-carla heat-nour SLOTS=8 STEPS=10 R=0.24
+exp=strong map=slot rep=1 case=2 decomp=strips P=5 N=512 r=0.24 dt=9.15527e-07 steps=10 T=9.15527e-06 t_total=9.128088 t_comp=0.001153 t_comm=9.127545
+exp=strong map=slot rep=1 case=2 decomp=blocks P=5 N=512 r=0.24 dt=9.15527e-07 steps=10 T=9.15527e-06 t_total=13.127926 t_comp=0.001394 t_comm=13.127413 Px=1 Py=5
+exp=strong map=slot rep=1 case=2 decomp=strips P=6 N=512 r=0.24 dt=9.15527e-07 steps=10 T=9.15527e-06 t_total=3.278102 t_comp=0.001425 t_comm=3.277748
+exp=strong map=slot rep=1 case=2 decomp=blocks P=6 N=512 r=0.24 dt=9.15527e-07 steps=10 T=9.15527e-06 t_total=4.002418 t_comp=0.000908 t_comm=4.002072 Px=2 Py=3
+exp=strong map=slot rep=1 case=2 decomp=strips P=7 N=512 r=0.24 dt=9.15527e-07 steps=10 T=9.15527e-06 t_total=1.591183 t_comp=0.000748 t_comm=1.590609
+exp=strong map=slot rep=1 case=2 decomp=blocks P=7 N=512 r=0.24 dt=9.15527e-07 steps=10 T=9.15527e-06 t_total=6.758080 t_comp=0.000943 t_comm=6.757134 Px=1 Py=7
+exp=strong map=slot rep=1 case=2 decomp=strips P=8 N=512 r=0.24 dt=9.15527e-07 steps=10 T=9.15527e-06 t_total=10.794304 t_comp=0.000846 t_comm=10.793455
+exp=strong map=slot rep=1 case=2 decomp=blocks P=8 N=512 r=0.24 dt=9.15527e-07 steps=10 T=9.15527e-06 t_total=9.260913 t_comp=0.000907 t_comm=9.260004 Px=2 Py=4
+# 2026-11-22 23:51:04 HOSTS=heat-reina heat-carla heat-nour SLOTS=8 STEPS=10 R=0.24
+exp=weak map=node rep=1 case=2 decomp=strips P=1 N=1024 r=0.24 dt=2.28882e-07 steps=10 T=2.28882e-06 t_total=0.011621 t_comp=0.011619 t_comm=0.000001
+exp=weak map=node rep=1 case=2 decomp=blocks P=1 N=1024 r=0.24 dt=2.28882e-07 steps=10 T=2.28882e-06 t_total=0.011601 t_comp=0.011598 t_comm=0.000002 Px=1 Py=1
+exp=weak map=node rep=1 case=2 decomp=strips P=2 N=1448 r=0.24 dt=1.14465e-07 steps=10 T=1.14465e-06 t_total=2.310722 t_comp=0.015397 t_comm=2.297708
+exp=weak map=node rep=1 case=2 decomp=blocks P=2 N=1448 r=0.24 dt=1.14465e-07 steps=10 T=1.14465e-06 t_total=3.261214 t_comp=0.015453 t_comm=3.251048 Px=1 Py=2
+exp=weak map=node rep=1 case=2 decomp=strips P=3 N=1774 r=0.24 dt=7.62613e-08 steps=10 T=7.62613e-07 t_total=9.937286 t_comp=0.023658 t_comm=9.923915
+exp=weak map=node rep=1 case=2 decomp=blocks P=3 N=1774 r=0.24 dt=7.62613e-08 steps=10 T=7.62613e-07 t_total=8.679987 t_comp=0.030619 t_comm=8.667735 Px=1 Py=3
+exp=weak map=node rep=1 case=2 decomp=strips P=4 N=2048 r=0.24 dt=5.72205e-08 steps=10 T=5.72205e-07 t_total=57.755711 t_comp=0.020527 t_comm=57.735182
+exp=weak map=node rep=1 case=2 decomp=blocks P=4 N=2048 r=0.24 dt=5.72205e-08 steps=10 T=5.72205e-07 t_total=4.297551 t_comp=0.014221 t_comm=4.286155 Px=2 Py=2
+exp=weak map=node rep=1 case=2 decomp=strips P=5 N=2290 r=0.24 dt=4.57657e-08 steps=10 T=4.57657e-07 t_total=12.335293 t_comp=0.014266 t_comm=12.323068
+exp=weak map=node rep=1 case=2 decomp=blocks P=5 N=2290 r=0.24 dt=4.57657e-08 steps=10 T=4.57657e-07 t_total=10.730069 t_comp=0.014232 t_comm=10.716734 Px=1 Py=5
+exp=weak map=node rep=1 case=2 decomp=strips P=6 N=2508 r=0.24 dt=3.81554e-08 steps=10 T=3.81554e-07 t_total=27.754989 t_comp=0.018121 t_comm=27.734475
+exp=weak map=node rep=1 case=2 decomp=blocks P=6 N=2508 r=0.24 dt=3.81554e-08 steps=10 T=3.81554e-07 t_total=21.230297 t_comp=0.023029 t_comm=21.219332 Px=2 Py=3
+exp=weak map=node rep=1 case=2 decomp=strips P=7 N=2709 r=0.24 dt=3.27034e-08 steps=10 T=3.27034e-07 t_total=31.229824 t_comp=0.016102 t_comm=31.217742
+exp=weak map=node rep=1 case=2 decomp=blocks P=7 N=2709 r=0.24 dt=3.27034e-08 steps=10 T=3.27034e-07 t_total=39.214511 t_comp=0.015170 t_comm=39.203304 Px=1 Py=7
+exp=weak map=node rep=1 case=2 decomp=strips P=8 N=2896 r=0.24 dt=2.86163e-08 steps=10 T=2.86163e-07 t_total=40.230373 t_comp=0.015861 t_comm=40.219273
+exp=weak map=node rep=1 case=2 decomp=blocks P=8 N=2896 r=0.24 dt=2.86163e-08 steps=10 T=2.86163e-07 t_total=22.000360 t_comp=0.026136 t_comm=21.986860 Px=2 Py=4
+# 2026-11-23 00:05:51 HOSTS=heat-reina heat-carla heat-nour SLOTS=8 STEPS=10 R=0.24
+exp=strong map=node rep=1 case=2 decomp=strips P=1 N=2048 r=0.24 dt=5.72205e-08 steps=10 T=5.72205e-07 t_total=0.023610 t_comp=0.023606 t_comm=0.000002
+exp=strong map=node rep=1 case=2 decomp=blocks P=1 N=2048 r=0.24 dt=5.72205e-08 steps=10 T=5.72205e-07 t_total=0.023664 t_comp=0.023660 t_comm=0.000003 Px=1 Py=1
+exp=strong map=node rep=1 case=2 decomp=strips P=2 N=2048 r=0.24 dt=5.72205e-08 steps=10 T=5.72205e-07 t_total=4.924010 t_comp=0.034492 t_comm=4.889517
+exp=strong map=node rep=1 case=2 decomp=blocks P=2 N=2048 r=0.24 dt=5.72205e-08 steps=10 T=5.72205e-07 t_total=6.951050 t_comp=0.025698 t_comm=6.928979 Px=1 Py=2
+exp=strong map=node rep=1 case=2 decomp=strips P=3 N=2048 r=0.24 dt=5.72205e-08 steps=10 T=5.72205e-07 t_total=18.907868 t_comp=0.016631 t_comm=18.894162
+exp=strong map=node rep=1 case=2 decomp=blocks P=3 N=2048 r=0.24 dt=5.72205e-08 steps=10 T=5.72205e-07 t_total=21.564973 t_comp=0.016657 t_comm=21.550928 Px=1 Py=3
+exp=strong map=node rep=1 case=2 decomp=strips P=4 N=2048 r=0.24 dt=5.72205e-08 steps=10 T=5.72205e-07 t_total=19.212236 t_comp=0.013459 t_comm=19.202618
+exp=strong map=node rep=1 case=2 decomp=blocks P=4 N=2048 r=0.24 dt=5.72205e-08 steps=10 T=5.72205e-07 t_total=41.336986 t_comp=0.013351 t_comm=41.325487 Px=2 Py=2
+# 2026-11-23 00:21:06 HOSTS=heat-reina heat-carla heat-nour SLOTS=8 STEPS=10 R=0.24
+exp=strong map=node rep=1 case=2 decomp=strips P=5 N=2048 r=0.24 dt=5.72205e-08 steps=10 T=5.72205e-07 t_total=23.013178 t_comp=0.010741 t_comm=23.004900
+exp=strong map=node rep=1 case=2 decomp=blocks P=5 N=2048 r=0.24 dt=5.72205e-08 steps=10 T=5.72205e-07 t_total=36.785862 t_comp=0.010301 t_comm=36.777519 Px=1 Py=5
+exp=strong map=node rep=1 case=2 decomp=strips P=6 N=2048 r=0.24 dt=5.72205e-08 steps=10 T=5.72205e-07 t_total=59.275783 t_comp=0.009923 t_comm=59.269037
+exp=strong map=node rep=1 case=2 decomp=blocks P=6 N=2048 r=0.24 dt=5.72205e-08 steps=10 T=5.72205e-07 t_total=18.705187 t_comp=0.009006 t_comm=18.700409 Px=2 Py=3
+exp=strong map=node rep=1 case=2 decomp=strips P=7 N=2048 r=0.24 dt=5.72205e-08 steps=10 T=5.72205e-07 t_total=25.770198 t_comp=0.008153 t_comm=25.763533
+exp=strong map=node rep=1 case=2 decomp=blocks P=7 N=2048 r=0.24 dt=5.72205e-08 steps=10 T=5.72205e-07 t_total=57.341216 t_comp=0.008351 t_comm=57.336291 Px=1 Py=7
+exp=strong map=node rep=1 case=2 decomp=strips P=8 N=2048 r=0.24 dt=5.72205e-08 steps=10 T=5.72205e-07 t_total=38.754853 t_comp=0.007919 t_comm=38.749059
+exp=strong map=node rep=1 case=2 decomp=blocks P=8 N=2048 r=0.24 dt=5.72205e-08 steps=10 T=5.72205e-07 t_total=13.965958 t_comp=0.008800 t_comm=13.960471 Px=2 Py=4
+# 2026-11-23 00:26:58 HOSTS=heat-reina heat-carla heat-nour SLOTS=8 STEPS=10 R=0.24
+exp=strong map=slot rep=1 case=2 decomp=strips P=5 N=2048 r=0.24 dt=5.72205e-08 steps=10 T=5.72205e-07 t_total=10.185171 t_comp=0.009843 t_comm=10.177976
+exp=strong map=slot rep=1 case=2 decomp=blocks P=5 N=2048 r=0.24 dt=5.72205e-08 steps=10 T=5.72205e-07 t_total=5.878287 t_comp=0.009971 t_comm=5.871448 Px=1 Py=5
+exp=strong map=slot rep=1 case=2 decomp=strips P=6 N=2048 r=0.24 dt=5.72205e-08 steps=10 T=5.72205e-07 t_total=7.278851 t_comp=0.009083 t_comm=7.273240
+exp=strong map=slot rep=1 case=2 decomp=blocks P=6 N=2048 r=0.24 dt=5.72205e-08 steps=10 T=5.72205e-07 t_total=10.291086 t_comp=0.008129 t_comm=10.285417 Px=2 Py=3
+exp=strong map=slot rep=1 case=2 decomp=strips P=7 N=2048 r=0.24 dt=5.72205e-08 steps=10 T=5.72205e-07 t_total=39.792348 t_comp=0.007883 t_comm=39.786916
+exp=strong map=slot rep=1 case=2 decomp=blocks P=7 N=2048 r=0.24 dt=5.72205e-08 steps=10 T=5.72205e-07 t_total=63.339143 t_comp=0.008146 t_comm=63.334369 Px=1 Py=7
+exp=strong map=slot rep=1 case=2 decomp=strips P=8 N=2048 r=0.24 dt=5.72205e-08 steps=10 T=5.72205e-07 t_total=49.387010 t_comp=0.008811 t_comm=49.381408
+exp=strong map=slot rep=1 case=2 decomp=blocks P=8 N=2048 r=0.24 dt=5.72205e-08 steps=10 T=5.72205e-07 t_total=23.960473 t_comp=0.009593 t_comm=23.954885 Px=2 Py=4
+# 2026-11-23 00:42:30 HOSTS=heat-reina heat-carla heat-nour SLOTS=8 STEPS=5 R=0.24
+exp=strong map=node rep=1 case=2 decomp=strips P=1 N=8192 r=0.24 dt=3.57628e-09 steps=5 T=1.78814e-08 t_total=0.188014 t_comp=0.188009 t_comm=0.000003
+exp=strong map=node rep=1 case=2 decomp=blocks P=1 N=8192 r=0.24 dt=3.57628e-09 steps=5 T=1.78814e-08 t_total=0.186934 t_comp=0.186926 t_comm=0.000004 Px=1 Py=1
+exp=strong map=node rep=1 case=2 decomp=strips P=2 N=8192 r=0.24 dt=3.57628e-09 steps=5 T=1.78814e-08 t_total=29.235974 t_comp=0.154649 t_comm=29.140059
+exp=strong map=node rep=1 case=2 decomp=blocks P=2 N=8192 r=0.24 dt=3.57628e-09 steps=5 T=1.78814e-08 t_total=35.765421 t_comp=0.146359 t_comm=35.671930 Px=1 Py=2
+exp=strong map=node rep=1 case=2 decomp=strips P=3 N=8192 r=0.24 dt=3.57628e-09 steps=5 T=1.78814e-08 t_total=55.344654 t_comp=0.113024 t_comm=55.248577
+exp=strong map=node rep=1 case=2 decomp=blocks P=3 N=8192 r=0.24 dt=3.57628e-09 steps=5 T=1.78814e-08 t_total=58.967288 t_comp=0.108942 t_comm=58.861026 Px=1 Py=3
+exp=strong map=node rep=1 case=2 decomp=strips P=4 N=8192 r=0.24 dt=3.57628e-09 steps=5 T=1.78814e-08 t_total=46.455099 t_comp=0.079119 t_comm=46.383109
+exp=strong map=node rep=1 case=2 decomp=blocks P=4 N=8192 r=0.24 dt=3.57628e-09 steps=5 T=1.78814e-08 t_total=19.114771 t_comp=0.090547 t_comm=19.024223 Px=2 Py=2
+exp=strong map=node rep=1 case=2 decomp=strips P=5 N=8192 r=0.24 dt=3.57628e-09 steps=5 T=1.78814e-08 t_total=45.537030 t_comp=0.079122 t_comm=45.475310
+exp=strong map=node rep=1 case=2 decomp=blocks P=5 N=8192 r=0.24 dt=3.57628e-09 steps=5 T=1.78814e-08 t_total=47.594025 t_comp=0.079894 t_comm=47.519225 Px=1 Py=5
+exp=strong map=node rep=1 case=2 decomp=strips P=6 N=8192 r=0.24 dt=3.57628e-09 steps=5 T=1.78814e-08 t_total=106.458470 t_comp=0.052970 t_comm=106.411918
+exp=strong map=node rep=1 case=2 decomp=blocks P=6 N=8192 r=0.24 dt=3.57628e-09 steps=5 T=1.78814e-08 t_total=116.883294 t_comp=0.053781 t_comm=116.832942 Px=2 Py=3
+exp=strong map=node rep=1 case=2 decomp=strips P=7 N=8192 r=0.24 dt=3.57628e-09 steps=5 T=1.78814e-08 t_total=89.079747 t_comp=0.052856 t_comm=89.039900
+exp=strong map=node rep=1 case=2 decomp=blocks P=7 N=8192 r=0.24 dt=3.57628e-09 steps=5 T=1.78814e-08 t_total=106.570574 t_comp=0.052596 t_comm=106.517975 Px=1 Py=7
+exp=strong map=node rep=1 case=2 decomp=strips P=8 N=8192 r=0.24 dt=3.57628e-09 steps=5 T=1.78814e-08 t_total=42.181663 t_comp=0.045610 t_comm=42.136051
+exp=strong map=node rep=1 case=2 decomp=blocks P=8 N=8192 r=0.24 dt=3.57628e-09 steps=5 T=1.78814e-08 t_total=38.415087 t_comp=0.047690 t_comm=38.377426 Px=2 Py=4
+# 2026-11-23 01:09:54 HOSTS=heat-reina heat-carla heat-nour SLOTS=8 STEPS=5 R=0.24
+exp=strong map=slot rep=1 case=2 decomp=strips P=5 N=8192 r=0.24 dt=3.57628e-09 steps=5 T=1.78814e-08 t_total=19.686615 t_comp=0.092614 t_comm=19.603185
+exp=strong map=slot rep=1 case=2 decomp=blocks P=5 N=8192 r=0.24 dt=3.57628e-09 steps=5 T=1.78814e-08 t_total=23.561777 t_comp=0.077183 t_comm=23.485982 Px=1 Py=5
+exp=strong map=slot rep=1 case=2 decomp=strips P=6 N=8192 r=0.24 dt=3.57628e-09 steps=5 T=1.78814e-08 t_total=11.770971 t_comp=0.061439 t_comm=11.722281
+exp=strong map=slot rep=1 case=2 decomp=blocks P=6 N=8192 r=0.24 dt=3.57628e-09 steps=5 T=1.78814e-08 t_total=11.498024 t_comp=0.099109 t_comm=11.438058 Px=2 Py=3
+exp=strong map=slot rep=1 case=2 decomp=strips P=7 N=8192 r=0.24 dt=3.57628e-09 steps=5 T=1.78814e-08 t_total=24.174672 t_comp=0.063045 t_comm=24.132749
+exp=strong map=slot rep=1 case=2 decomp=blocks P=7 N=8192 r=0.24 dt=3.57628e-09 steps=5 T=1.78814e-08 t_total=42.709169 t_comp=0.062372 t_comm=42.668453 Px=1 Py=7
+exp=strong map=slot rep=1 case=2 decomp=strips P=8 N=8192 r=0.24 dt=3.57628e-09 steps=5 T=1.78814e-08 t_total=55.860649 t_comp=0.052269 t_comm=55.824694
+exp=strong map=slot rep=1 case=2 decomp=blocks P=8 N=8192 r=0.24 dt=3.57628e-09 steps=5 T=1.78814e-08 t_total=55.588725 t_comp=0.070202 t_comm=55.546229 Px=2 Py=4
