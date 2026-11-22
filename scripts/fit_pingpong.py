@@ -24,7 +24,7 @@ for f in sorted(glob.glob("results/pingpong/*.csv")):
     tsf = f[:-4] + ".tailscale.txt"
     if os.path.exists(tsf):
         txt = open(tsf).read()
-        route = "DERP (relay)" if "DERP" in txt else ("direct" if "direct" in txt else "?")
+        route = "DERP (relay)" if "DERP" in txt else ("direct" if " via " in txt else "?")
     fits[pair] = {"host0": a, "host1": b, "same_vm": a == b, "route": route,
                   "ts": ts, "tw_per_byte": tw, "bandwidth_MBps": 1e-6 / tw}
     rows.append(f"{pair:<30} {route:<13} {ts*1e6:>10.1f} {1e-6/tw:>12.1f}")
