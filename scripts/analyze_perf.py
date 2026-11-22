@@ -36,6 +36,11 @@ for line in open(f"{OUT}/raw.txt"):
         if k in d: d[k] = int(d[k])
     for k in ("t_total", "t_comp", "t_comm"):
         d[k] = float(d[k])
+    if d.get("exp") in ("strong", "weak") and d["steps"] != 500:
+        # multi-VM runs over Tailscale use fewer steps; rescale to 500-step equivalent
+        for k in ("t_total", "t_comp", "t_comm"):
+            d[k] *= 500 / d["steps"]
+        d["steps"] = 500
     runs.append(d)
 
 def med(rows, key):
