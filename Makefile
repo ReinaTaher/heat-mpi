@@ -6,7 +6,7 @@ ifeq ($(MPICXX),)
   TARGETS := heat
 else
   CXX     := mpicxx
-  DEFS    := -DHEAT_USE_MPI
+  DEFS    := -DHEAT_USE_MPI -DOMPI_SKIP_MPICXX
   TARGETS := heat hello pingpong
 endif
 
