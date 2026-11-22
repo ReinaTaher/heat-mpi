@@ -21,7 +21,7 @@ echo "# $(date "+%F %T") HOSTS=$HOSTS SLOTS=$SLOTS STEPS=$STEPS R=$R" >> $OUT
 run() {  # run "<tags>" "<mpirun args>" "<heat args>"
   local tags="$1" margs="$2" hargs="$3" line
   line=$(timeout ${RUN_TIMEOUT:-900} $MPIRUN $margs ./heat --case 2 --r $R --steps $STEPS $hargs) || { echo "FAILED: $tags $margs $hargs" >&2
-    for h in $HOSTS; do timeout 10 ssh -o BatchMode=yes $h "pkill -9 -x heat" 2>/dev/null; done; return 0; }
+    for h in $HOSTS; do timeout 10 ssh -o BatchMode=yes $h "pkill -9 -x heat" 2>/dev/null || true; done; return 0; }
   echo "$tags $line" | tee -a $OUT
 }
 
