@@ -19,7 +19,7 @@ echo "# $(date "+%F %T") HOSTS=$HOSTS SLOTS=$SLOTS STEPS=$STEPS R=$R" >> $OUT
 
 run() {  # run "<tags>" "<mpirun args>" "<heat args>"
   local tags="$1" margs="$2" hargs="$3" line
-  line=$($MPIRUN $margs ./heat --case 2 --r $R --steps $STEPS $hargs) || { echo "FAILED: $tags $margs $hargs" >&2; return 0; }
+  line=$(timeout ${RUN_TIMEOUT:-900} $MPIRUN $margs ./heat --case 2 --r $R --steps $STEPS $hargs) || { echo "FAILED: $tags $margs $hargs" >&2; return 0; }
   echo "$tags $line" | tee -a $OUT
 }
 
