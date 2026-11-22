@@ -58,6 +58,7 @@ Result solve_strips(const Params& p) {
     MPI_Reduce(&t_comp, &res.t_comp, 1, MPI_DOUBLE, MPI_MAX, 0, MPI_COMM_WORLD);
     MPI_Reduce(&t_comm, &res.t_comm, 1, MPI_DOUBLE, MPI_MAX, 0, MPI_COMM_WORLD);
     res.py = P;
+    if (!p.needs_field()) return res;
 
     // gather owned rows into the full field on rank 0 (boundary rows set there)
     std::vector<int> counts, displs;

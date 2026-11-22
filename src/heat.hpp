@@ -22,6 +22,10 @@ struct Params {
     // derived (filled by finalize())
     double h = 0.0, dt = 0.0, r = 0.0;  // r = effective alpha*dt/h^2 actually used
     long nsteps = 0;
+
+    // the full field is only gathered to rank 0 when it is used (file output or error vs exact);
+    // timing runs skip the gather, which costs minutes over a slow network
+    bool needs_field() const { return !out.empty() || cas == "V"; }
 };
 
 constexpr double ALPHA = 1.0;

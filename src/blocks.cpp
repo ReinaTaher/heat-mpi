@@ -78,6 +78,7 @@ Result solve_blocks(const Params& p) {
     MPI_Reduce(&t_total, &res.t_total, 1, MPI_DOUBLE, MPI_MAX, 0, cart);
     MPI_Reduce(&t_comp, &res.t_comp, 1, MPI_DOUBLE, MPI_MAX, 0, cart);
     MPI_Reduce(&t_comm, &res.t_comm, 1, MPI_DOUBLE, MPI_MAX, 0, cart);
+    if (!p.needs_field()) { MPI_Comm_free(&cart); return res; }
 
     // gather: pack owned block contiguously, Gatherv to rank 0, unpack there
     std::vector<double> mine((long)nxl * nyl);
