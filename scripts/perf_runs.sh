@@ -14,8 +14,8 @@ REPS=${REPS:-3}; STEPS=${STEPS:-500}; R=${R:-0.24}
 NS_BASE=${NS_BASE:-"512 1024 2048 4096 8192"}
 NS_STRONG=${NS_STRONG:-"512 2048 8192"}
 WEAK_N0=${WEAK_N0:-1024}
-OUT=results/perf/raw.txt
-mkdir -p results/perf
+OUT=${PERF_DIR:-results/perf}/raw.txt
+mkdir -p ${PERF_DIR:-results/perf}
 echo "# $(date "+%F %T") HOSTS=$HOSTS SLOTS=$SLOTS STEPS=$STEPS R=$R" >> $OUT
 
 run() {  # run "<tags>" "<mpirun args>" "<heat args>"

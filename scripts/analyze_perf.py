@@ -19,9 +19,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 ap = argparse.ArgumentParser()
 ap.add_argument("--slots-per-vm", type=int, default=2)
+ap.add_argument("--dir", default="results/perf", help="folder with raw.txt (plots/summary written there)")
 args = ap.parse_args()
 SPV = args.slots_per_vm
-OUT = "results/perf"
+OUT = args.dir
 summary = []
 def say(s=""):
     print(s); summary.append(s)
