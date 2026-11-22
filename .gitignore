@@ -1,9 +1,9 @@
-heat
+/heat
 build/
 *.bin
 *.o
 .DS_Store
 demo/
-hello
-pingpong
-hosts
+/hello
+/pingpong
+/hosts
