@@ -2,7 +2,8 @@
 # Part 4: all performance runs. Appends tagged summary lines to results/perf/raw.txt.
 # Usage (on one VM, all VMs up, nothing else running):
 #   HOSTFILE=hosts HOSTS="heat-a heat-b heat-c" SLOTS=6 scripts/perf_runs.sh
-# Optional: EXPS="baseline strong weak"  REPS=3  STEPS=500  R=0.24
+# Optional: EXPS="baseline strong weak"  REPS=3  STEPS=500  R=0.24  RUN_TIMEOUT=900
+#           Over Tailscale each step costs ~2 RTT (25-100 ms), so use e.g. STEPS=50 for multi-VM runs.
 #           NS_BASE="512 1024 2048 4096 8192"  NS_STRONG="512 2048 8192"  WEAK_N0=1024
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -19,7 +20,8 @@ echo "# $(date "+%F %T") HOSTS=$HOSTS SLOTS=$SLOTS STEPS=$STEPS R=$R" >> $OUT
 
 run() {  # run "<tags>" "<mpirun args>" "<heat args>"
   local tags="$1" margs="$2" hargs="$3" line
-  line=$(timeout ${RUN_TIMEOUT:-900} $MPIRUN $margs ./heat --case 2 --r $R --steps $STEPS $hargs) || { echo "FAILED: $tags $margs $hargs" >&2; return 0; }
+  line=$(timeout ${RUN_TIMEOUT:-900} $MPIRUN $margs ./heat --case 2 --r $R --steps $STEPS $hargs) || { echo "FAILED: $tags $margs $hargs" >&2
+    for h in $HOSTS; do timeout 10 ssh -o BatchMode=yes $h "pkill -9 -x heat" 2>/dev/null; done; return 0; }
   echo "$tags $line" | tee -a $OUT
 }
 
