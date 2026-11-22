@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Fit t_msg(m) = ts + m*tw to the one-way ping-pong times.
-ts from small messages (m <= 64 B, median), tw from a least-squares fit on m >= 1 MiB.
+ts from small messages (m <= 64 B, median), tw from a least-squares fit on m >= 1 MiB (or on the 3 largest sizes measured,
+if the run over Tailscale did not reach 1 MiB before the timeout).
 Writes results/pingpong_table.txt, results/pingpong_fit.json, results/pingpong.png."""
 import glob, json, os
 import numpy as np
@@ -18,7 +19,8 @@ for f in sorted(glob.glob("results/pingpong/*.csv")):
     a, b = str(d["host0"][0]), str(d["host1"][0])
     pair = os.path.basename(f)[:-4]
     ts = float(np.median(t[m <= 64]))
-    big = m >= (1 << 20)
+    sizes = np.unique(m)
+    big = m >= min(1 << 20, sizes[-3] if len(sizes) >= 3 else sizes[-1])
     tw = float(np.polyfit(m[big], t[big], 1)[0]) if big.sum() >= 2 else float("nan")
     route = "same VM"
     tsf = f[:-4] + ".tailscale.txt"
