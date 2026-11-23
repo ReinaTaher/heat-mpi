@@ -30,8 +30,8 @@
 <table>
 <tr><th>VM</th><th>Owner</th><th>Host CPU</th><th>Arch</th><th>vCPUs</th><th>RAM</th><th>Hypervisor</th><th>Network</th></tr>
 <tr><td>heat-reina</td><td>Reina</td><td>Apple M4 (MacBook, 16 GB)</td><td>ARM64</td><td>4</td><td>6 GB</td><td>Multipass (QEMU)</td><td>home Wi-Fi</td></tr>
-<tr><td>heat-carla</td><td>Carla</td><td>Intel Core i7-13620H</td><td>x86-64</td><td>2</td><td>4 GB</td><td class="todo">hypervisor</td><td>home Wi-Fi</td></tr>
-<tr><td>heat-nour</td><td>Nour</td><td class="todo">CPU model</td><td>x86-64</td><td>2</td><td>4 GB</td><td class="todo">hypervisor</td><td>home Wi-Fi</td></tr>
+<tr><td>heat-carla</td><td>Carla</td><td>Intel Core i7-13620H</td><td>x86-64</td><td>2</td><td>4 GB</td><td>VirtualBox</td><td>home Wi-Fi</td></tr>
+<tr><td>heat-nour</td><td>Nour</td><td>Intel Core i7-1355U</td><td>x86-64</td><td>2</td><td>4 GB</td><td>VirtualBox</td><td>home Wi-Fi</td></tr>
 </table>
 <p>All VMs: Ubuntu Server 24.04 LTS, Open MPI 4.1.6 (same version everywhere), user <code>mpi</code>, code at <code>~/heat-mpi</code>, built locally on each VM with <code>-O3 -ffp-contract=off</code>. The VMs are joined by Tailscale; MPI is restricted to the <code>tailscale0</code> interface (<code>--mca oob_tcp_if_include tailscale0 --mca btl_tcp_if_include tailscale0 --mca btl tcp,self</code>) because the NAT addresses of the VMs are not reachable from the other machines.
 Hostfile: <code>heat-reina slots=4</code>, <code>heat-carla slots=2</code>, <code>heat-nour slots=2</code> (8 slots, one per vCPU). The cluster mixes architectures (one ARM64 VM, two x86-64 VMs) and speeds: serially heat-reina is about 1.5–2× faster per node than the two others for large $N$, so with an even split the x86 VMs set the pace at every exchange.</p>
@@ -122,6 +122,12 @@ $$T_{\text{strips}}(N,P)=\frac{(N-1)^2}{P}t_c+2\,(t_s+8(N+1)\,t_w),$$ $$T_{\text
 <p><b>Advice for running this simulation over Tailscale.</b> Only distribute large grids (N beyond the crossover, where computation per step ≫ $2t_s$); prefer strips (fewer messages) unless $N$ and $P$ are large; fill each VM first (<code>--map-by slot</code>) so most neighbours communicate in memory; make sure all pairs are <em>direct</em> (not DERP) and use wired connections; keep machines of similar speed or balance the load; and consider whether a single machine (or GPU) is simply faster.</p>
 
 <h2>(f) Who did what</h2>
-<p><span class="todo">Reina: … &nbsp; Carla: … &nbsp; Nour: …</span> Each of us ran one VM of the cluster and kept it online for the measurements. All members reviewed all the code and can explain it. We used Claude Code (Claude Opus) as an LLM assistant.</p>
+<p>Most of the code, the run scripts and the first draft of this report were produced with Claude Code (Claude Opus), directed by us. Our own work:</p>
+<ul>
+<li><b>Reina Taher</b>: GitHub repository; ran the Claude Code sessions (requirements, review of the code, the Tasks solutions and the report); set up heat-reina (Multipass) and the cluster from it; launched and supervised the correctness, ping-pong and performance runs. Presents the numerical method and the cluster.</li>
+<li><b>Carla Youness</b>: set up heat-carla (VirtualBox, Ubuntu 24.04, Open MPI, Tailscale), the SSH key exchange between the three VMs, and kept the node available for all measurements. Presents the parallel design (strips, blocks, halo exchange) and the correctness tests.</li>
+<li><b>Nour Saghir</b>: set up heat-nour (VirtualBox), checked that the code lives at the same path on every VM, and kept the node available for the measurements (including diagnosing its Wi-Fi drop-outs). Presents the performance results, the model and the answers to the questions of Part 4.</li>
+</ul>
+<p>All three of us reviewed the code and the report and can explain every part of it.</p>
 </body>
 </html>
