@@ -10,11 +10,11 @@ heat-nour         1024         0.852        0.815       7.5
 heat-nour         2048         3.913        0.934      24.9
 heat-nour         4096        16.921        1.009       9.6
 heat-nour         8192        65.209        0.972       2.3
-heat-reina         512         0.339        1.297      51.1
-heat-reina        1024         0.900        0.860      85.1
-heat-reina        2048         1.666        0.398       1.2
-heat-reina        4096         7.487        0.446      31.0
-heat-reina        8192        43.133        0.643      15.7
+heat-reina         512         0.362        1.386      57.6
+heat-reina        1024         0.689        0.659      84.5
+heat-reina        2048         1.785        0.426       7.7
+heat-reina        4096         8.954        0.534       7.3
+heat-reina        8192        44.786        0.668      18.2
 
 == Network parameters used by the model (worst pair) ==
 same   ts =       4.3 us   bandwidth =    5600.3 MB/s
@@ -22,43 +22,43 @@ cross  ts =  103115.8 us   bandwidth =       0.1 MB/s
 
 == Strong scaling (median t_total per step [ms], S, E, comm share) ==
 N=512 strips, map-by node
-   P=1   t/step=    0.464 ms  S=  1.00  E= 1.00  comm=  0.0%  model t/step=    0.339 ms  spread=[0.234,0.695]
-   P=2   t/step= 1533.741 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  284.134 ms  spread=[511.581,2000.612]
-   P=3   t/step= 7875.305 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  284.077 ms  spread=[1889.086,13861.524]
-   P=4   t/step= 7065.133 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  284.049 ms  spread=[7065.133,7065.133]
-   P=5   t/step=  841.528 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  284.032 ms  spread=[841.528,841.528]
-   P=6   t/step= 1363.450 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  284.021 ms  spread=[1363.450,1363.450]
-   P=7   t/step=  763.493 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  284.013 ms  spread=[763.493,763.493]
-   P=8   t/step= 1621.304 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  284.007 ms  spread=[1621.304,1621.304]
+   P=1   t/step=    0.273 ms  S=  1.00  E= 1.00  comm=  0.0%  model t/step=    0.362 ms  spread=[0.079,0.382]
+   P=2   t/step= 1533.741 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  284.145 ms  spread=[511.581,2000.612]
+   P=3   t/step= 7875.305 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  284.085 ms  spread=[1889.086,13861.524]
+   P=4   t/step= 7065.133 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  284.055 ms  spread=[7065.133,7065.133]
+   P=5   t/step=  841.528 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  284.037 ms  spread=[841.528,841.528]
+   P=6   t/step= 1363.450 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  284.025 ms  spread=[1363.450,1363.450]
+   P=7   t/step=  763.493 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  284.016 ms  spread=[763.493,763.493]
+   P=8   t/step= 1621.304 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  284.010 ms  spread=[1621.304,1621.304]
 N=512 strips, map-by slot
-   P=1   t/step=    0.234 ms  S=  1.00  E= 1.00  comm=  0.0%  model t/step=    0.339 ms  spread=[0.079,0.276]
-   P=2   t/step=    0.046 ms  S=  5.13  E= 2.56  comm=  5.8%  model t/step=    0.180 ms  spread=[0.043,0.049]
-   P=3   t/step=    0.045 ms  S=  5.22  E= 1.74  comm= 12.2%  model t/step=    0.123 ms  spread=[0.041,0.047]
-   P=4   t/step=    0.059 ms  S=  3.96  E= 0.99  comm= 45.4%  model t/step=    0.095 ms  spread=[0.058,0.063]
-   P=5   t/step= 1025.600 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  284.032 ms  spread=[912.809,1138.390]
-   P=6   t/step=  327.810 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  284.021 ms  spread=[327.810,327.810]
-   P=7   t/step=  159.118 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  284.013 ms  spread=[159.118,159.118]
-   P=8   t/step= 1079.430 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  284.007 ms  spread=[1079.430,1079.430]
+   P=1   t/step=    0.252 ms  S=  1.00  E= 1.00  comm=  0.0%  model t/step=    0.362 ms  spread=[0.078,0.402]
+   P=2   t/step=    0.043 ms  S=  5.90  E= 2.95  comm=  5.5%  model t/step=    0.191 ms  spread=[0.042,0.046]
+   P=3   t/step=    0.040 ms  S=  6.27  E= 2.09  comm= 11.9%  model t/step=    0.131 ms  spread=[0.039,0.043]
+   P=4   t/step=    0.058 ms  S=  4.37  E= 1.09  comm= 47.2%  model t/step=    0.101 ms  spread=[0.057,0.058]
+   P=5   t/step= 1025.600 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  284.037 ms  spread=[912.809,1138.390]
+   P=6   t/step=  327.810 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  284.025 ms  spread=[327.810,327.810]
+   P=7   t/step=  159.118 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  284.016 ms  spread=[159.118,159.118]
+   P=8   t/step= 1079.430 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  284.010 ms  spread=[1079.430,1079.430]
 N=512 blocks, map-by node
-   P=1   t/step=    0.449 ms  S=  1.00  E= 1.00  comm=  0.1%  model t/step=    0.339 ms  spread=[0.234,0.665]
-   P=2   t/step=  460.743 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  283.831 ms  spread=[363.717,3696.718]
-   P=3   t/step= 6227.415 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  283.774 ms  spread=[1476.778,10978.051]
-   P=4   t/step= 1103.491 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  490.129 ms  spread=[1103.491,1103.491]
-   P=5   t/step= 1286.637 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  283.729 ms  spread=[1286.637,1286.637]
-   P=6   t/step=  424.560 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  477.221 ms  spread=[424.560,424.560]
-   P=7   t/step=  347.994 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  283.710 ms  spread=[347.994,347.994]
-   P=8   t/step=  440.200 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  470.692 ms  spread=[440.200,440.200]
+   P=1   t/step=    0.276 ms  S=  1.00  E= 1.00  comm=  0.0%  model t/step=    0.362 ms  spread=[0.236,0.377]
+   P=2   t/step=  460.743 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  283.842 ms  spread=[363.717,3696.718]
+   P=3   t/step= 6227.415 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  283.782 ms  spread=[1476.778,10978.051]
+   P=4   t/step= 1103.491 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  490.135 ms  spread=[1103.491,1103.491]
+   P=5   t/step= 1286.637 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  283.734 ms  spread=[1286.637,1286.637]
+   P=6   t/step=  424.560 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  477.225 ms  spread=[424.560,424.560]
+   P=7   t/step=  347.994 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  283.713 ms  spread=[347.994,347.994]
+   P=8   t/step=  440.200 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  470.694 ms  spread=[440.200,440.200]
 N=512 blocks, map-by slot
-   P=1   t/step=    0.305 ms  S=  1.00  E= 1.00  comm=  0.0%  model t/step=    0.339 ms  spread=[0.273,0.331]
-   P=2   t/step=    0.046 ms  S=  6.69  E= 3.35  comm=  7.5%  model t/step=    0.180 ms  spread=[0.044,0.047]
-   P=3   t/step=    0.046 ms  S=  6.67  E= 2.22  comm= 11.5%  model t/step=    0.123 ms  spread=[0.042,0.059]
-   P=4   t/step=    0.060 ms  S=  5.07  E= 1.27  comm= 50.0%  model t/step=    0.104 ms  spread=[0.058,0.081]
-   P=5   t/step= 1312.793 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  283.729 ms  spread=[1312.793,1312.793]
-   P=6   t/step=  400.242 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  477.221 ms  spread=[400.242,400.242]
-   P=7   t/step=  675.808 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  283.710 ms  spread=[675.808,675.808]
-   P=8   t/step=  926.091 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  470.692 ms  spread=[926.091,926.091]
+   P=1   t/step=    0.316 ms  S=  1.00  E= 1.00  comm=  0.0%  model t/step=    0.362 ms  spread=[0.241,0.409]
+   P=2   t/step=    0.043 ms  S=  7.35  E= 3.67  comm=  5.4%  model t/step=    0.191 ms  spread=[0.043,0.043]
+   P=3   t/step=    0.041 ms  S=  7.76  E= 2.59  comm= 12.0%  model t/step=    0.131 ms  spread=[0.040,0.042]
+   P=4   t/step=    0.057 ms  S=  5.50  E= 1.38  comm= 45.6%  model t/step=    0.109 ms  spread=[0.057,0.058]
+   P=5   t/step= 1312.793 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  283.734 ms  spread=[1312.793,1312.793]
+   P=6   t/step=  400.242 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  477.225 ms  spread=[400.242,400.242]
+   P=7   t/step=  675.808 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  283.713 ms  spread=[675.808,675.808]
+   P=8   t/step=  926.091 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  470.694 ms  spread=[926.091,926.091]
 N=2048 strips, map-by node
-   P=1   t/step=    2.361 ms  S=  1.00  E= 1.00  comm=  0.0%  model t/step=    3.913 ms  spread=[2.361,2.361]
+   P=1   t/step=    2.040 ms  S=  1.00  E= 1.00  comm=  0.0%  model t/step=    3.913 ms  spread=[1.859,2.089]
    P=2   t/step=  492.401 ms  S=  0.00  E= 0.00  comm= 99.3%  model t/step=  518.664 ms  spread=[492.401,492.401]
    P=3   t/step= 1890.787 ms  S=  0.00  E= 0.00  comm= 99.9%  model t/step=  518.012 ms  spread=[1890.787,1890.787]
    P=4   t/step= 1921.224 ms  S=  0.00  E= 0.00  comm= 99.9%  model t/step=  517.686 ms  spread=[1921.224,1921.224]
@@ -67,16 +67,16 @@ N=2048 strips, map-by node
    P=7   t/step= 2577.020 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  517.266 ms  spread=[2577.020,2577.020]
    P=8   t/step= 3875.485 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  517.196 ms  spread=[3875.485,3875.485]
 N=2048 strips, map-by slot
-   P=1   t/step=    1.792 ms  S=  1.00  E= 1.00  comm=  0.0%  model t/step=    3.913 ms  spread=[1.721,1.864]
-   P=2   t/step=    1.977 ms  S=  0.91  E= 0.45  comm=  2.8%  model t/step=    1.971 ms  spread=[1.785,2.345]
-   P=3   t/step=    1.949 ms  S=  0.92  E= 0.31  comm=  7.8%  model t/step=    1.319 ms  spread=[1.888,2.068]
-   P=4   t/step=    2.046 ms  S=  0.88  E= 0.22  comm= 11.4%  model t/step=    0.993 ms  spread=[1.894,2.181]
+   P=1   t/step=    1.668 ms  S=  1.00  E= 1.00  comm=  0.0%  model t/step=    3.913 ms  spread=[1.658,1.828]
+   P=2   t/step=    1.651 ms  S=  1.01  E= 0.50  comm= 37.5%  model t/step=    1.971 ms  spread=[1.079,2.608]
+   P=3   t/step=    0.897 ms  S=  1.86  E= 0.62  comm=  3.4%  model t/step=    1.319 ms  spread=[0.864,1.081]
+   P=4   t/step=    1.439 ms  S=  1.16  E= 0.29  comm= 25.6%  model t/step=    0.993 ms  spread=[1.277,1.491]
    P=5   t/step= 1018.517 ms  S=  0.00  E= 0.00  comm= 99.9%  model t/step=  517.490 ms  spread=[1018.517,1018.517]
    P=6   t/step=  727.885 ms  S=  0.00  E= 0.00  comm= 99.9%  model t/step=  517.359 ms  spread=[727.885,727.885]
    P=7   t/step= 3979.235 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  517.266 ms  spread=[3979.235,3979.235]
    P=8   t/step= 4938.701 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  517.196 ms  spread=[4938.701,4938.701]
 N=2048 blocks, map-by node
-   P=1   t/step=    2.366 ms  S=  1.00  E= 1.00  comm=  0.0%  model t/step=    3.913 ms  spread=[2.366,2.366]
+   P=1   t/step=    2.381 ms  S=  1.00  E= 1.00  comm=  0.0%  model t/step=    3.913 ms  spread=[2.254,2.979]
    P=2   t/step=  695.105 ms  S=  0.00  E= 0.00  comm= 99.7%  model t/step=  518.361 ms  spread=[695.105,695.105]
    P=3   t/step= 2156.497 ms  S=  0.00  E= 0.00  comm= 99.9%  model t/step=  517.709 ms  spread=[2156.497,2156.497]
    P=4   t/step= 4133.699 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  723.766 ms  spread=[4133.699,4133.699]
@@ -85,16 +85,16 @@ N=2048 blocks, map-by node
    P=7   t/step= 5734.122 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  516.963 ms  spread=[5734.122,5734.122]
    P=8   t/step= 1396.596 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  645.696 ms  spread=[1396.596,1396.596]
 N=2048 blocks, map-by slot
-   P=1   t/step=    2.232 ms  S=  1.00  E= 1.00  comm=  0.0%  model t/step=    3.913 ms  spread=[1.743,2.758]
-   P=2   t/step=    2.038 ms  S=  1.10  E= 0.55  comm=  2.7%  model t/step=    1.971 ms  spread=[1.863,2.338]
-   P=3   t/step=    2.024 ms  S=  1.10  E= 0.37  comm=  7.3%  model t/step=    1.319 ms  spread=[1.921,2.138]
-   P=4   t/step=    1.952 ms  S=  1.14  E= 0.29  comm= 10.4%  model t/step=    1.001 ms  spread=[1.858,2.051]
+   P=1   t/step=    1.702 ms  S=  1.00  E= 1.00  comm=  0.0%  model t/step=    3.913 ms  spread=[1.665,1.816]
+   P=2   t/step=    1.280 ms  S=  1.33  E= 0.66  comm=  7.8%  model t/step=    1.971 ms  spread=[1.140,2.050]
+   P=3   t/step=    0.908 ms  S=  1.87  E= 0.62  comm=  4.4%  model t/step=    1.319 ms  spread=[0.868,1.057]
+   P=4   t/step=    1.591 ms  S=  1.07  E= 0.27  comm= 21.2%  model t/step=    1.001 ms  spread=[1.558,1.721]
    P=5   t/step=  587.829 ms  S=  0.00  E= 0.00  comm= 99.9%  model t/step=  517.187 ms  spread=[587.829,587.829]
    P=6   t/step= 1029.109 ms  S=  0.00  E= 0.00  comm= 99.9%  model t/step=  671.769 ms  spread=[1029.109,1029.109]
    P=7   t/step= 6333.914 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  516.963 ms  spread=[6333.914,6333.914]
    P=8   t/step= 2396.047 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step=  645.696 ms  spread=[2396.047,2396.047]
 N=8192 strips, map-by node
-   P=1   t/step=   37.603 ms  S=  1.00  E= 1.00  comm=  0.0%  model t/step=   65.209 ms  spread=[37.603,37.603]
+   P=1   t/step=   41.640 ms  S=  1.00  E= 1.00  comm=  0.0%  model t/step=   65.209 ms  spread=[41.487,42.810]
    P=2   t/step= 5847.195 ms  S=  0.01  E= 0.00  comm= 99.7%  model t/step= 1480.284 ms  spread=[5847.195,5847.195]
    P=3   t/step=11068.931 ms  S=  0.00  E= 0.00  comm= 99.8%  model t/step= 1469.416 ms  spread=[11068.931,11068.931]
    P=4   t/step= 9291.020 ms  S=  0.00  E= 0.00  comm= 99.8%  model t/step= 1463.982 ms  spread=[9291.020,9291.020]
@@ -112,14 +112,14 @@ N=8192 strips, map-by slot
    P=7   t/step= 4834.934 ms  S=  0.01  E= 0.00  comm= 99.8%  model t/step= 1456.995 ms  spread=[4834.934,4834.934]
    P=8   t/step=11172.130 ms  S=  0.00  E= 0.00  comm= 99.9%  model t/step= 1455.831 ms  spread=[11172.130,11172.130]
 N=8192 blocks, map-by node
-   P=1   t/step=   37.387 ms  S=  1.00  E= 1.00  comm=  0.0%  model t/step=   65.209 ms  spread=[37.387,37.387]
+   P=1   t/step=   41.509 ms  S=  1.00  E= 1.00  comm=  0.0%  model t/step=   65.209 ms  spread=[41.388,41.584]
    P=2   t/step= 7153.084 ms  S=  0.01  E= 0.00  comm= 99.7%  model t/step= 1479.981 ms  spread=[7153.084,7153.084]
    P=3   t/step=11793.458 ms  S=  0.00  E= 0.00  comm= 99.8%  model t/step= 1469.113 ms  spread=[11793.458,11793.458]
    P=4   t/step= 3822.954 ms  S=  0.01  E= 0.00  comm= 99.5%  model t/step= 1670.062 ms  spread=[3822.954,3822.954]
    P=5   t/step= 9518.805 ms  S=  0.00  E= 0.00  comm= 99.8%  model t/step= 1460.419 ms  spread=[9518.805,9518.805]
    P=6   t/step=23376.659 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step= 1457.796 ms  spread=[23376.659,23376.659]
    P=7   t/step=21314.115 ms  S=  0.00  E= 0.00  comm=100.0%  model t/step= 1456.692 ms  spread=[21314.115,21314.115]
-   P=8   t/step= 7683.017 ms  S=  0.00  E= 0.00  comm= 99.9%  model t/step= 1351.587 ms  spread=[7683.017,7683.017]
+   P=8   t/step= 7683.017 ms  S=  0.01  E= 0.00  comm= 99.9%  model t/step= 1351.587 ms  spread=[7683.017,7683.017]
 N=8192 blocks, map-by slot
    P=1   t/step=   42.467 ms  S=  1.00  E= 1.00  comm=  0.0%  model t/step=   65.209 ms  spread=[40.837,45.014]
    P=2   t/step=   31.720 ms  S=  1.34  E= 0.67  comm=  0.7%  model t/step=   32.637 ms  spread=[30.301,35.724]
@@ -150,19 +150,19 @@ N=8192 blocks, map-by slot
 
 == Model: strips vs blocks, time per step [ms] (map-by node, measured ts/tw) ==
   P      N      strips      blocks  faster
-  4    512     284.049     490.129  strips
+  4    512     284.055     490.135  strips
   4   2048     517.686     723.766  strips
   4   8192    1463.982    1670.062  strips
-  8    512     284.007     470.692  strips
+  8    512     284.010     470.694  strips
   8   2048     517.196     645.696  strips
   8   8192    1455.831    1351.587  blocks
 
 == Crossover: smallest N for which P processes beat 1 (model) ==
    P=2   tailscale: N >= None   real cluster (ts=1us, 10 GB/s): N >= 64
    P=3   tailscale: N >= None   real cluster (ts=1us, 10 GB/s): N >= 64
-   P=12  tailscale: N >= None   real cluster (ts=1us, 10 GB/s): N >= 48
+   P=8   tailscale: N >= None   real cluster (ts=1us, 10 GB/s): N >= 48
 
 == Model on a real cluster (ts = 1 us, 10 GB/s): predicted speed-up ==
-   N=512   P=2: S= 1.97  P=4: S= 3.78  P=8: S= 7.21  P=16: S=13.24
+   N=512   P=2: S= 1.97  P=4: S= 3.80  P=8: S= 7.26  P=16: S=13.39
    N=2048  P=2: S= 1.99  P=4: S= 3.97  P=8: S= 7.90  P=16: S=15.64
    N=8192  P=2: S= 2.00  P=4: S= 4.00  P=8: S= 7.99  P=16: S=15.96
