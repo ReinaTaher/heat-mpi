@@ -62,7 +62,7 @@ HOSTFILE=hosts PS="1 2 3 4 5 6 7 8" scripts/check_correctness.sh | tee results/c
 HOSTFILE=hosts HOSTS="heat-reina heat-carla heat-nour" SLOTS=8 STEPS=10 REPS=1 \
     WAIT=1 RETRIES=3 RUN_TIMEOUT=300 scripts/perf_runs.sh
 python3 scripts/analyze_perf.py --slots-per-vm 4
-HOSTFILE=hosts N=512 P=8 scripts/demo.sh
+HOSTFILE=hosts N=64 P=3 STEPS=400 scripts/demo.sh        # ~1-4 min per case over Tailscale
 ```
 `perf_runs.sh` options (environment variables): `EXPS` (baseline strong weak), `REPS`, `STEPS`, `R`,
 `NS_BASE`, `NS_STRONG`, `WEAK_N0`, `MAPS` (node slot), `PLIST` (process counts), `RUN_TIMEOUT`,
