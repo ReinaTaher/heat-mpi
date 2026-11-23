@@ -30,7 +30,7 @@
 <table>
 <tr><th>VM</th><th>Owner</th><th>Host CPU</th><th>Arch</th><th>vCPUs</th><th>RAM</th><th>Hypervisor</th><th>Network</th></tr>
 <tr><td>heat-reina</td><td>Reina</td><td>Apple M4 (MacBook, 16 GB)</td><td>ARM64</td><td>4</td><td>6 GB</td><td>Multipass (QEMU)</td><td>home Wi-Fi</td></tr>
-<tr><td>heat-carla</td><td>Carla</td><td class="todo">CPU model</td><td>x86-64</td><td>2</td><td class="todo">RAM</td><td class="todo">hypervisor</td><td>home Wi-Fi</td></tr>
+<tr><td>heat-carla</td><td>Carla</td><td>Intel Core i7-13620H</td><td>x86-64</td><td>2</td><td>4 GB</td><td class="todo">hypervisor</td><td>home Wi-Fi</td></tr>
 <tr><td>heat-nour</td><td>Nour</td><td class="todo">CPU model</td><td>x86-64</td><td>2</td><td>4 GB</td><td class="todo">hypervisor</td><td>home Wi-Fi</td></tr>
 </table>
 <p>All VMs: Ubuntu Server 24.04 LTS, Open MPI 4.1.6 (same version everywhere), user <code>mpi</code>, code at <code>~/heat-mpi</code>, built locally on each VM with <code>-O3 -ffp-contract=off</code>. The VMs are joined by Tailscale; MPI is restricted to the <code>tailscale0</code> interface (<code>--mca oob_tcp_if_include tailscale0 --mca btl_tcp_if_include tailscale0 --mca btl tcp,self</code>) because the NAT addresses of the VMs are not reachable from the other machines.
