@@ -19,6 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 ap = argparse.ArgumentParser()
 ap.add_argument("--slots-per-vm", type=int, default=2)
+ap.add_argument("--total-slots", type=int, default=0, help="slots in the hostfile (default: VMs x slots-per-vm)")
 ap.add_argument("--dir", default="results/perf", help="folder with raw.txt (plots/summary written there)")
 args = ap.parse_args()
 SPV = args.slots_per_vm
@@ -180,7 +181,7 @@ nvm = len({v["host0"] for v in fit.values()})
 say()
 say("== Crossover: smallest N for which P processes beat 1 (model) ==")
 REAL = (1e-6, 1 / 10e9)  # real cluster: ts = 1 us, 10 GB/s
-for P in sorted({2, nvm, nvm * SPV}):
+for P in sorted({2, nvm, args.total_slots or nvm * SPV}):
     say(f"   P={P:<3} tailscale: N >= {crossover(P, NET['cross'])}   "
         f"real cluster (ts=1us, 10 GB/s): N >= {crossover(P, REAL)}")
 
