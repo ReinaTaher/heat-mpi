@@ -53,14 +53,21 @@ All scripts accept `HOSTFILE=hosts` (cluster) or run locally without it.
 | `demo.sh` | live demo: Cases 1 & 2 on the cluster, heat maps + GIF |
 | `plot_field.py`, `animate.py` | visualisation |
 
-## Workflow on the cluster
+## Workflow on the cluster (what we ran: heat-reina 4 slots, heat-carla 2, heat-nour 2)
 ```bash
-HOSTS="heat-a heat-b heat-c" scripts/pingpong_all.sh
-HOSTFILE=hosts PS="1 2 3 4 5 6" scripts/check_correctness.sh | tee results/correctness_cluster.txt
-HOSTFILE=hosts HOSTS="heat-a heat-b heat-c" SLOTS=6 scripts/perf_runs.sh
-python3 scripts/analyze_perf.py --slots-per-vm 2
-HOSTFILE=hosts N=512 P=6 scripts/demo.sh
+HOSTS="heat-reina heat-carla heat-nour" scripts/cluster_check.sh      # route, SSH, versions, hello
+HOSTS="heat-reina heat-carla heat-nour" scripts/pingpong_all.sh
+HOSTFILE=hosts PS="1 2 3 4 5 6 7 8" scripts/check_correctness.sh | tee results/correctness_cluster.txt
+# baseline + strong + weak; cross-VM steps cost 0.2-20 s, so few steps, wait for VMs and retry
+HOSTFILE=hosts HOSTS="heat-reina heat-carla heat-nour" SLOTS=8 STEPS=10 REPS=1 \
+    WAIT=1 RETRIES=3 RUN_TIMEOUT=300 scripts/perf_runs.sh
+python3 scripts/analyze_perf.py --slots-per-vm 4
+HOSTFILE=hosts N=512 P=8 scripts/demo.sh
 ```
+`perf_runs.sh` options (environment variables): `EXPS` (baseline strong weak), `REPS`, `STEPS`, `R`,
+`NS_BASE`, `NS_STRONG`, `WEAK_N0`, `MAPS` (node slot), `PLIST` (process counts), `RUN_TIMEOUT`,
+`WAIT=1` (wait until every VM answers before each run), `RETRIES`, `PERF_DIR` (output folder).
+Times are analysed per step, so runs with different step counts can be combined.
 
 ## Code layout
 - `src/heat.hpp` — parameters, indexing `idx()`, initial/boundary values, `stencil()`, `update_region()`, `split()`

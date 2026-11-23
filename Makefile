@@ -4,15 +4,17 @@ ifeq ($(MPICXX),)
   CXX     := c++
   DEFS    :=
   TARGETS := heat
+  SRC_PAR :=
 else
   CXX     := mpicxx
   DEFS    := -DHEAT_USE_MPI -DOMPI_SKIP_MPICXX
   TARGETS := heat hello pingpong
+  SRC_PAR := src/strips.cpp src/blocks.cpp
 endif
 
 # -ffp-contract=off: no fused multiply-add, so x86/ARM/GPU results are bit-identical
 CXXFLAGS := -std=c++17 -O3 -ffp-contract=off -Wall -Wextra $(DEFS)
-SRC := src/main.cpp src/params.cpp src/serial.cpp src/strips.cpp src/blocks.cpp
+SRC := src/main.cpp src/params.cpp src/serial.cpp $(SRC_PAR)
 HDR := src/heat.hpp
 
 all: $(TARGETS)
