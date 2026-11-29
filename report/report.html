@@ -8,25 +8,36 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
   onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
 <style>
-  body { font-family: Georgia, "Times New Roman", serif; max-width: 820px; margin: 24px auto; padding: 0 16px; line-height: 1.4; font-size: 10.5pt; color: #111; background: #fff; }
-  h1 { font-size: 19pt; margin-bottom: 2px; }
-  h2 { font-size: 13.5pt; border-bottom: 1px solid #999; margin-top: 22px; }
-  h3 { font-size: 11pt; margin: 14px 0 4px; }
+  @page { size: A4; margin: 15mm 16mm; }
+  body { font-family: Cambria, Georgia, serif; max-width: 820px; margin: 0 auto; line-height: 1.4; font-size: 10.5pt; color: #17375E; background: #fff; }
+  .head { display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 6px; border-bottom: 3px solid #A59481; margin-bottom: 8px; }
+  .head img { height: 58px; margin: 0; }
+  .head .meta { text-align: right; font-size: 9pt; line-height: 1.35; }
+  h1 { font-size: 18pt; margin: 6px 0 2px; color: #0A1C72; font-weight: normal; }
+  .sub { font-size: 10.5pt; color: #A59481; margin: 0 0 6px; }
+  h2 { font-size: 13.5pt; color: #0A1C72; font-weight: normal; margin: 22px 0 6px; }
+  h2 span { display: inline-block; background: #0A1C72; color: #fff; border-radius: 3px; padding: 0 7px; margin-right: 7px; }
+  h3 { font-size: 11.5pt; color: #0A1C72; margin: 14px 0 4px; }
   table { border-collapse: collapse; margin: 6px 0; font-size: 9.5pt; }
-  td, th { border: 1px solid #aaa; padding: 2px 7px; text-align: right; }
+  td, th { border: 1px solid #BFB3A7; padding: 2px 7px; text-align: right; }
+  th { background: #0A1C72; color: #fff; font-weight: normal; }
   img { max-width: 100%; display: block; margin: 6px auto; }
   .half { width: 55%; }
   .todo { background: #fff3a0; padding: 0 3px; }
   pre, code { font-size: 9pt; }
-  pre { background: #f4f4f4; padding: 6px; }
+  pre { background: #F3F0EC; padding: 6px; border-radius: 4px; }
   @media print { h2, h3 { page-break-after: avoid; } img, table { page-break-inside: avoid; } }
 </style>
 </head>
 <body>
+<div class="head">
+<img src="usj_logo.png" alt="USJ, Faculté d'ingénierie">
+<div class="meta"><b>Parallel Programming</b> · Semester 5<br>Reina Taher (230134) · Carla Youness (232771) · Nour El Saghir (230520)<br>ESIB · November 2026</div>
+</div>
 <h1>Parallel 2D Heat Diffusion with MPI over Tailscale</h1>
-<p>Parallel Programming — ESIB, Semester 5 — Team: Reina Taher, Carla Youness, Nour Saghir — Repository: <code>github.com/ReinaTaher/heat-mpi</code></p>
+<p class="sub">Project report · repository <code>github.com/ReinaTaher/heat-mpi</code></p>
 
-<h2>(a) Our cluster</h2>
+<h2><span>a</span>Our cluster</h2>
 <table>
 <tr><th>VM</th><th>Owner</th><th>Host CPU</th><th>Arch</th><th>vCPUs</th><th>RAM</th><th>Hypervisor</th><th>Network</th></tr>
 <tr><td>heat-reina</td><td>Reina</td><td>Apple M4 (MacBook, 16 GB)</td><td>ARM64</td><td>4</td><td>6 GB</td><td>Multipass (QEMU)</td><td>home Wi-Fi</td></tr>
@@ -37,7 +48,7 @@
 Hostfile: <code>heat-reina slots=4</code>, <code>heat-carla slots=2</code>, <code>heat-nour slots=2</code> (8 slots, one per vCPU). The cluster mixes architectures (one ARM64 VM, two x86-64 VMs) and speeds: serially heat-reina is about 1.5–2× faster per node than the two others for large $N$, so with an even split the x86 VMs set the pace at every exchange.</p>
 
 <h3>Latency and bandwidth (ping-pong, $t_{msg}(m)=t_s+m\,t_w$)</h3>
-<p>Rank 0 sends $m$ bytes ($8$ B … $16$ MiB) to rank 1, which returns them; one-way time = half the average round trip. $t_s$ = median of the one-way times for $m\le64$ B; $t_w$ = least-squares slope for $m\ge1$ MiB (<code>scripts/pingpong_all.sh</code>, <code>scripts/fit_pingpong.py</code>).</p>
+<p>Rank 0 sends $m$ bytes ($8$ B … $16$ MiB) to rank 1, which returns them; one-way time = half the average round trip. $t_s$ = median of the one-way times for $m\le64$ B; $t_w$ = least-squares slope for $m\ge1$ MiB within a VM; across VMs, where the sweep stopped early (below), on the three largest sizes reached, so those bandwidths are indicative only (<code>scripts/pingpong_all.sh</code>, <code>scripts/fit_pingpong.py</code>).</p>
 <table><tr><th>pair</th><th>route (tailscale ping)</th><th>$t_s$ [µs]</th><th>bandwidth [MB/s]</th></tr>
 <tr><td>heat-reina ↔ heat-reina</td><td>same VM</td><td>2.3</td><td>10 580</td></tr>
 <tr><td>heat-carla ↔ heat-carla</td><td>same VM</td><td>4.3</td><td>5 660</td></tr>
@@ -47,10 +58,10 @@ Hostfile: <code>heat-reina slots=4</code>, <code>heat-carla slots=2</code>, <cod
 <tr><td>heat-carla ↔ heat-nour</td><td>DERP relay (Paris)</td><td>103 116</td><td>n/a*</td></tr></table>
 <p style="font-size:9pt">Cross-VM sweeps stopped at 64 KiB (reina–carla, reina–nour) and 32 B (carla–nour) before the 15-minute limit, so $t_w$ is fitted on the three largest sizes reached; *too few sizes for a slope.</p>
 <img class="half" src="../results/pingpong.png" alt="ping-pong plot (run pingpong_all.sh)">
-<p>Inside a VM a message costs a few µs and moves at 5–10 GB/s (shared memory through the TCP loopback). Between VMs the latency is 25–100 ms, about <b>10 000× worse</b>, and the bandwidth is only 0.1–0.3 MB/s, about <b>50 000× worse</b>. Routes were not stable: during the day the same pair alternated between a direct connection and the Paris/London DERP relays, and heat-nour dropped off the tailnet several times (Wi-Fi). The pair through two home uplinks plus a relay (carla–nour) is the slowest. Bandwidth is limited by the home upload speeds and by WireGuard encryption done in user space by <code>tailscaled</code>.</p>
+<p>Inside a VM a message costs a few µs and moves at 5–10 GB/s (shared memory through the TCP loopback). Between VMs the latency is 25–100 ms, about <b>10 000× worse</b>, and the bandwidth is only 0.1–0.3 MB/s, about <b>50 000× worse</b>. Routes were not stable: during the day the same pair alternated between a direct connection and the Paris/London DERP relays, and heat-nour dropped off the tailnet several times (see (d), point 2). The pair through two home uplinks plus a relay (carla–nour) is the slowest. Bandwidth is limited by the home upload speeds and by WireGuard encryption done in user space by <code>tailscaled</code>.</p>
 
-<h2>(b) Numerical method</h2>
-<p>We solve $u_t=\alpha\nabla^2u$ on $[0,1]^2$, $\alpha=1$, $h=1/N$, with forward Euler in time and the 5-point Laplacian in space (Tasks 3.4, 5.2):
+<h2><span>b</span>Numerical method</h2>
+<p>We solve $u_t=\alpha\nabla^2u$ on $[0,1]^2$, $\alpha=1$, $h=1/N$, with forward Euler in time and the 5-point Laplacian in space (Tasks 3.4, 5.2). Boundary values are fixed (Dirichlet) and the interior starts at 0: Case 1 has all four edges at 1, Case 2 the top and bottom at 1 and the left and right at 0; test V starts from $\sin\pi x\sin\pi y$ with edges at 0 and has the exact solution $e^{-2\pi^2t}\sin\pi x\sin\pi y$.
 $$u^{n+1}_{i,j}=u^n_{i,j}+r\left(u^n_{i-1,j}+u^n_{i+1,j}+u^n_{i,j-1}+u^n_{i,j+1}-4u^n_{i,j}\right),\qquad r=\frac{\alpha\Delta t}{h^2}.$$
 Local truncation error $O(\Delta t)+O(h^2)$ (Task 5.5). Von Neumann analysis (Task 6.3) gives $G=1-4r\sin^2\frac\theta2-4r\sin^2\frac\varphi2$; the worst (checkerboard) mode has $G=1-8r$, hence the stability condition $\boxed{r\le1/4}$, which the program enforces (it refuses to run and explains why). With <code>--T</code>, $\Delta t=T/\lceil T/(r h^2)\rceil$ so that $T/\Delta t$ is an integer and $r$ is not exceeded. Breaking the bound by 5% ($r=0.2625$) produces exactly that checkerboard, growing from the corners by a factor 1.1 per step (Task 6.7, figure in the solutions PDF).</p>
 <p><b>Implementation.</b> C++17; grid in one contiguous <code>std::vector&lt;double&gt;</code>, accessed through a single <code>idx(i,j,nx)</code>; two time levels swapped with <code>std::swap</code> (no copy); boundary values set once in both arrays and never updated. The update is a single inline function <code>stencil()</code> with a fixed order of operations, used by every version, so all versions perform identical floating-point operations. Timing (<code>steady_clock</code> / <code>MPI_Wtime</code>) covers the time-stepping loop only.</p>
@@ -64,7 +75,7 @@ Local truncation error $O(\Delta t)+O(h^2)$ (Task 5.5). Von Neumann analysis (Ta
 <img class="half" src="../results/convergence.png">
 <p>The observed order converges to 2 in both norms, as predicted (with $r$ fixed, $\Delta t\propto h^2$, so $O(\Delta t)+O(h^2)=O(h^2)$, Task 7.1).</p>
 
-<h2>(c) Parallel design and testing</h2>
+<h2><span>c</span>Parallel design and testing</h2>
 <img src="decomp.png">
 <h3>1D strips (<code>src/strips.cpp</code>)</h3>
 <p>The $N-1$ interior rows are split as evenly as possible (<code>split()</code>: the first $(N-1)\bmod P$ ranks get one extra row); rank 0 owns the bottom strip. Each rank stores $n_{loc}+2$ rows of $N+1$ values: its own rows plus one ghost row below and above; for ranks 0 and $P-1$ the outer ghost row is the plate boundary row. Initial values are computed from <em>global</em> indices, so every rank's data is identical to the corresponding part of the serial grid. Each step, two <code>MPI_Sendrecv</code> calls (top row → up / bottom ghost ← down, then bottom row → down / top ghost ← up) send each row as one message of $N+1$ contiguous doubles directly from the array. Neighbours outside the plate are <code>MPI_PROC_NULL</code>, so all ranks run the same code. Rank 0 assembles the field with <code>MPI_Gatherv</code>. Exchange and computation are timed separately and reduced with <code>MPI_MAX</code>.</p>
@@ -75,7 +86,7 @@ Local truncation error $O(\Delta t)+O(h^2)$ (Task 5.5). Von Neumann analysis (Ta
 <h3>Correctness testing</h3>
 <p>Debugging first on tiny grids (Case 2, $N=8$, $P=2$ and the uneven $P=3$). Then <code>scripts/check_correctness.sh</code> runs Cases 1, 2 and V for $N\in\{8,9,64,101,256\}$ (including $N-1$ not divisible by $P$, and $P=N-1$), strips and blocks, $P=1\ldots8$, and compares each output file with the serial one using <code>cmp</code>. Result on one machine: <b>234/234 bit-for-bit identical</b>. On the cluster: <b>156/156 identical</b> (<code>results/correctness_cluster.txt</code>: Cases 1 and 2, $N\in\{8,9,64,101,256\}$, strips and blocks, $P=1\ldots8$ with the hostfile above, so for $P\ge5$ the processes run on both ARM64 and x86-64). The mixed-architecture runs are also bit-for-bit identical to the serial file, thanks to the fixed order of operations and <code>-ffp-contract=off</code> (no fused multiply-add on ARM)..</p>
 
-<h2>(d) Performance</h2>
+<h2><span>d</span>Performance</h2>
 <p>All runs: Case 2, $r=0.24$, laptops plugged in, nothing else running, ≤ 1 process per vCPU, all three laptops on home Wi-Fi. Runs that stay inside one VM: 500 steps, median of 3 repetitions. Runs that cross VMs take 0.2–20 s <em>per step</em>, so they use 5–20 steps and 1 repetition (a stalled run was retried up to 3 times); all times are reported <b>per step</b>, which does not depend on the number of steps. A first campaign was discarded because a duplicate run was still executing in the background and shared the CPUs (kept out of the results). Scripts: <code>scripts/perf_runs.sh</code>, analysis <code>scripts/analyze_perf.py</code>; raw output in <code>results/perf/raw.txt</code>.</p>
 <h3>Single-node baseline</h3>
 <table><tr><th>N</th><th colspan=2>heat-reina (M4)</th><th colspan=2>heat-carla</th><th colspan=2>heat-nour</th></tr>
@@ -89,7 +100,7 @@ Local truncation error $O(\Delta t)+O(h^2)$ (Task 5.5). Von Neumann analysis (Ta
 <h3>Performance model</h3>
 <p>Time per step for $P$ processes (Task 8.2), with $t_c$ = measured time per node update on the <em>slowest</em> VM (all ranks wait for it at each exchange) and $t_s$, $t_w$ from the ping-pong of the worst pair:
 $$T_{\text{strips}}(N,P)=\frac{(N-1)^2}{P}t_c+2\,(t_s+8(N+1)\,t_w),$$ $$T_{\text{blocks}}(N,P)=\frac{(N-1)^2}{P}t_c+2\left(t_s+\frac{8(N-1)}{P_x}t_w\right)+2\left(t_s+\frac{8(N-1)}{P_y}t_w\right)$$
-($t_w$ per byte; the column/row terms vanish when $P_x$ or $P_y$ is 1; same-VM parameters are used when all ranks share one VM). Communication costs at least $2t_s$ per step whatever $N$, while computation shrinks as $1/P$.</p>
+($t_w$ per byte; the column/row terms vanish when $P_x$ or $P_y$ is 1; same-VM parameters are used when all ranks share one VM). Communication costs at least $2t_s$ per step whatever $N$, while computation shrinks as $1/P$. The model is first-order: beyond taking the slowest $t_c$ it ignores unequal node speeds, contention between ranks sharing a VM or a link, overlap or serialization of the messages, and route changes (discussed below).</p>
 <h3>Strong scaling</h3>
 <img src="../results/perf/strong_N512.png" alt="(run perf_runs.sh + analyze_perf.py)">
 <img src="../results/perf/strong_N2048.png" alt="">
@@ -117,17 +128,16 @@ $$T_{\text{strips}}(N,P)=\frac{(N-1)^2}{P}t_c+2\,(t_s+8(N+1)\,t_w),$$ $$T_{\text
 <tr><td>8</td><td>2048</td><td>517</td><td>646</td><td>strips</td></tr>
 <tr><td>8</td><td>8192</td><td>1 456</td><td>1 352</td><td>blocks</td></tr></table><p> Over Tailscale $t_s$ is so large that the message <em>count</em> dominates: strips (2 messages) are predicted faster than blocks (4 messages) except for large $N$ and $P$ where the smaller block perimeter wins. Measured: inside one VM strips and blocks are equal within the noise (as the model says, since $t_s$ is tiny there). Across VMs the measurements only partly agree: at $P=8$, $N=8192$ blocks were faster (7.7 s vs 8.4 s per step), as predicted, but at $P=4$ and $P=8$ with $N=512$ blocks were also faster (0.44 s vs 1.6 s at $P=8$), against the model. With one repetition and per-step times that vary by 3–4× between repetitions on this network, the strips/blocks difference is smaller than the noise.</p>
 <p><b>When does spreading across machines pay off?</b> Over our Tailscale cluster: <b>never</b>, for any $N$ we can run. The model needs $\frac{(N-1)^2}{P}t_c+2(t_s+8Nt_w) < (N-1)^2t_c$; with $t_c\approx1$ ns, $t_s\approx0.1$ s and $t_w\approx10^{-5}$ s/B, the communication term grows linearly with $N$ and only falls behind the saved computation for $N$ of a few $10^5$. That would need terabytes of memory. The measurements agree: no multi-VM run beat the single process, for $N$ up to 8192 (and weak scaling up to $N=2896$).</p>
-<p><b>Where model and measurement disagree.</b> The cross-VM measurements are up to 30× slower than the model (typically 3–10×). (1) Routes changed between the ping-pong and the runs (direct ↔ DERP relay), and $t_s$, $t_w$ were measured once. (2) Wi-Fi drop-outs: heat-nour left the tailnet several times, and a TCP connection that stalls during a route change costs seconds. (3) With several ranks per VM, all their messages share the same home uplink and the same user-space WireGuard tunnel, while the model treats each message on its own. (4) Open MPI busy-polls, so every vCPU is at 100% and <code>tailscaled</code> has to compete with the heat processes for CPU to encrypt the packets. (5) With strips the exchange is a chain, so the slowest link sets the step time. (6) $t_w$ comes from messages of at most 64 KiB, while an $N=8192$ halo row is 64 KiB per message, at the edge of the fitted range. Inside one VM the model is pessimistic for small $N$ (cache effects: the local grid fits in cache) and optimistic at $P=4$ (memory-bandwidth contention, which the model ignores).</p>
+<p><b>Where model and measurement disagree.</b> The cross-VM measurements are up to 30× slower than the model (typically 3–10×). (1) Routes changed between the ping-pong and the runs (direct ↔ DERP relay), and $t_s$, $t_w$ were measured once. (2) heat-nour became unreachable several times, and a TCP connection that stalls costs seconds. Besides Wi-Fi, the VM showed repeated CPU soft lockups; VirtualBox was running through the Windows hypervisor compatibility backend (NEM, green turtle) with virtualization-based security active. A dedicated boot entry with the Microsoft hypervisor and VSM disabled returned VirtualBox to direct hardware virtualization. This is a likely contributor, not proven to be the sole cause. (3) With several ranks per VM, all their messages share the same home uplink and the same user-space WireGuard tunnel, while the model treats each message on its own. (4) Open MPI busy-polls, so every vCPU is at 100% and <code>tailscaled</code> has to compete with the heat processes for CPU to encrypt the packets. (5) With strips the exchange is a chain, so the slowest link sets the step time. (6) $t_w$ comes from messages of at most 64 KiB, while an $N=8192$ halo row is 64 KiB per message, at the edge of the fitted range. Inside one VM the model is pessimistic for small $N$ (cache effects: the local grid fits in cache) and optimistic at $P=4$ (memory-bandwidth contention, which the model ignores).</p>
 <p><b>A real cluster ($t_s\approx1\,\mu$s).</b> With $t_s=1\,\mu$s and 10 GB/s the model predicts speed-ups close to ideal already for $N=512$ ($S(8)=7.3$ at $N=512$, $7.9$ at $N=2048$, $8.0$ at $N=8192$; $S(16)=13.4$, $15.6$, $16.0$), and a crossover at very small grids ($N\ge64$ for $P=2$), versus no crossover at all over Tailscale.</p>
 <p><b>Advice for running this simulation over Tailscale.</b> Only distribute large grids (N beyond the crossover, where computation per step ≫ $2t_s$); prefer strips (fewer messages) unless $N$ and $P$ are large; fill each VM first (<code>--map-by slot</code>) so most neighbours communicate in memory; make sure all pairs are <em>direct</em> (not DERP) and use wired connections; keep machines of similar speed or balance the load; and consider whether a single machine (or GPU) is simply faster.</p>
 
-<h2>(f) Who did what</h2>
-<p>Most of the code, the run scripts and the first draft of this report were produced with Claude Code (Claude Opus), directed by us. Our own work:</p>
+<h2><span>f</span>Team contributions and AI-assisted development</h2>
+<p>Most of the code, the run scripts and the first draft of this report were generated with Claude Code (Claude Opus). The team configured the infrastructure, directed and reviewed the AI-assisted work, ran the experiments, diagnosed failures and interpreted the results.</p>
 <ul>
-<li><b>Reina Taher</b>: GitHub repository; ran the Claude Code sessions (requirements, review of the code, the Tasks solutions and the report); set up heat-reina (Multipass) and the cluster from it; launched and supervised the correctness, ping-pong and performance runs. Presents the numerical method and the cluster.</li>
-<li><b>Carla Youness</b>: set up heat-carla (VirtualBox, Ubuntu 24.04, Open MPI, Tailscale), the SSH key exchange between the three VMs, and kept the node available for all measurements. Presents the parallel design (strips, blocks, halo exchange) and the correctness tests.</li>
-<li><b>Nour Saghir</b>: set up heat-nour (VirtualBox), checked that the code lives at the same path on every VM, and kept the node available for the measurements (including diagnosing its Wi-Fi drop-outs). Presents the performance results, the model and the answers to the questions of Part 4.</li>
+<li><b>Reina Taher — cluster coordination and experiments.</b> Managed the GitHub repository and the Claude Code sessions and reviewed the generated code and documentation; configured the ARM64 Ubuntu VM (Multipass) and coordinated the MPI cluster; launched and supervised the correctness, ping-pong and performance campaigns.</li>
+<li><b>Carla Youness — infrastructure and inter-node connectivity.</b> Configured the x86-64 Ubuntu VM (VirtualBox) with Open MPI and Tailscale, established passwordless SSH communication between the three VMs, and verified inter-node connectivity to support distributed MPI execution. Took part in troubleshooting and maintained her node throughout the distributed experiments. Collaborated with Nour on reviewing the report and presentation slides, identifying and correcting issues related to bandwidth labels, the ping-pong fit description, and the model’s stated limitations.</li>
+<li><b>Nour El Saghir — virtualization troubleshooting and performance analysis.</b> Configured the x86-64 Ubuntu VM (VirtualBox) and checked that the execution environment was identical on every VM. Investigated repeated CPU soft lockups and connectivity failures using system logs, identified VirtualBox’s use of the Windows hypervisor backend alongside virtualization-based security, and configured a dedicated Windows boot environment that restored direct hardware virtualization. Reviewed the report and slides with Carla.</li>
 </ul>
-<p>All three of us reviewed the code and the report and can explain every part of it.</p>
 </body>
 </html>

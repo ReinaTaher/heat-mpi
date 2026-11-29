@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Heat MPI Summary</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+<style>
+  @page { size: A4; margin: 13mm 14mm; }
+  body { font-family: Cambria, Georgia, serif; max-width: 820px; margin: 0 auto; line-height: 1.32; font-size: 10.4pt; color: #17375E; background: #fff; }
+  .head { display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 6px; border-bottom: 3px solid #A59481; margin-bottom: 8px; }
+  .head img { height: 58px; }
+  .head .meta { text-align: right; font-size: 9pt; line-height: 1.35; }
+  h1 { font-size: 16pt; margin: 4px 0 2px; color: #0A1C72; font-weight: normal; }
+  .sub { font-size: 10.5pt; color: #A59481; margin: 0 0 6px; }
+  h2 { font-size: 12pt; color: #0A1C72; font-weight: normal; margin: 11px 0 4px; }
+  h2 span { display: inline-block; background: #0A1C72; color: #fff; border-radius: 3px; padding: 0 6px; margin-right: 6px; }
+  th { background: #0A1C72; color: #fff; font-weight: normal; }
+  td, th { border-color: #BFB3A7 !important; }
+  .box { background: #F3F0EC; border-radius: 6px; padding: 5px 9px; margin: 5px 0; }
+  .page { height: 269mm; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+  .page + .page { page-break-before: always; }
+  .page > section > h2:first-child { margin-top: 0; }
+  td, th { padding: 2px 7px; }
+  li { margin: 2px 0; }
+  .fig { text-align: center; font-size: 8.5pt; color: #555; }
+  p { margin: 4px 0; }
+  ul { margin: 3px 0; padding-left: 18px; }
+  li { margin: 1px 0; }
+  table { border-collapse: collapse; margin: 4px 0; font-size: 8.8pt; }
+  td, th { border: 1px solid #aaa; padding: 1px 6px; text-align: right; }
+  td:first-child, th:first-child { text-align: left; }
+  code { font-size: 8.6pt; }
+  .row { display: flex; gap: 12px; align-items: flex-start; }
+  .row img { width: 44%; }
+  .katex-display { margin: 4px 0; }
+  @media print { h2 { page-break-after: avoid; } table, img { page-break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="page">
+<section>
+<div class="head">
+<img src="usj_logo.png" alt="USJ, Faculté d'ingénierie">
+<div class="meta"><b>Parallel Programming</b> · Semester 5<br>Reina Taher (230134) · Carla Youness (232771) · Nour El Saghir (230520)<br>ESIB · November 2026</div>
+</div>
+<h1>Parallel 2D Heat Diffusion with MPI over Tailscale</h1>
+<p class="sub">Project summary · repository <code>github.com/ReinaTaher/heat-mpi</code> · full report <code>report/report.pdf</code></p>
+
+</section>
+<section>
+<h2><span>1</span>Network setup</h2>
+<table>
+<tr><th>VM</th><th>Host CPU</th><th>Arch</th><th>vCPUs</th><th>RAM</th><th>Hypervisor</th><th>Network</th></tr>
+<tr><td>heat-reina</td><td>Apple M4</td><td>ARM64</td><td>4</td><td>6 GB</td><td>Multipass</td><td>home Wi-Fi</td></tr>
+<tr><td>heat-carla</td><td>Intel i7-13620H</td><td>x86-64</td><td>2</td><td>4 GB</td><td>VirtualBox</td><td>home Wi-Fi</td></tr>
+<tr><td>heat-nour</td><td>Intel i7-1355U</td><td>x86-64</td><td>2</td><td>4 GB</td><td>VirtualBox</td><td>home Wi-Fi</td></tr>
+</table>
+<ul>
+<li>Ubuntu Server 24.04, Open MPI 4.1.6 on every VM, same user <code>mpi</code> and path; passwordless SSH (ed25519 keys) between all VMs.</li>
+<li>VMs joined by Tailscale; MPI restricted to it: <code>--mca oob_tcp_if_include tailscale0 --mca btl_tcp_if_include tailscale0 --mca btl tcp,self</code>.</li>
+<li>Hostfile: <code>heat-reina slots=4, heat-carla slots=2, heat-nour slots=2</code> (one rank per vCPU).</li>
+</ul>
+<p><b>Ping-pong</b> ($t_{msg}=t_s+m\,t_w$; $t_s$ = median for $m\le64$ B, $t_w$ = slope of the largest sizes):</p>
+<table>
+<tr><th>pair</th><th>route</th><th>$t_s$</th><th>bandwidth</th></tr>
+<tr><td>same VM (reina / carla / nour)</td><td>loopback</td><td>2.3 / 4.3 / 3.3 µs</td><td>10.6 / 5.7 / 5.6 GB/s</td></tr>
+<tr><td>reina ↔ carla</td><td>direct</td><td>29 ms</td><td>0.1 MB/s</td></tr>
+<tr><td>reina ↔ nour</td><td>DERP relay (Paris)</td><td>25 ms</td><td>0.3 MB/s</td></tr>
+<tr><td>carla ↔ nour</td><td>DERP relay (Paris)</td><td>103 ms</td><td>n/a (sweep stopped at 32 B)</td></tr>
+</table>
+<p class="box">Between VMs, latency is about <b>10 000×</b> and bandwidth about <b>50 000×</b> worse than inside a VM.</p>
+
+</section>
+<section>
+<h2><span>2</span>Scientific modelling</h2>
+<p>$u_t=\nabla^2u$ on $[0,1]^2$, $h=1/N$, forward Euler + 5-point Laplacian (FTCS):</p>
+$$u^{n+1}_{i,j}=u^n_{i,j}+r\,(u^n_{i-1,j}+u^n_{i+1,j}+u^n_{i,j-1}+u^n_{i,j+1}-4u^n_{i,j}),\qquad r=\Delta t/h^2 .$$
+<ul>
+<li>Dirichlet boundary values, fixed for all $t$; interior starts at 0. Case 1: all four edges at 1. Case 2: top and bottom at 1, left and right at 0. Test V: $u_0=\sin\pi x\,\sin\pi y$, edges at 0, exact solution $u=e^{-2\pi^2 t}\sin\pi x\,\sin\pi y$.</li>
+<li>Truncation error $O(\Delta t)+O(h^2)$; with $r$ fixed, $\Delta t\propto h^2$, so the expected order is 2.</li>
+<li>Von Neumann: worst (checkerboard) mode $G=1-8r$ ⇒ stability $r\le 1/4$. The program refuses $r>1/4$. At $r=0.2625$ the checkerboard grows by about 1.1 per step.</li>
+<li>Performance model per step (Task 8.2), $t_c$ = time per node update on the slowest VM:
+$T_{strips}=\frac{(N-1)^2}{P}t_c+2\,(t_s+8(N+1)t_w)$; blocks: 4 messages of $8(N-1)/P_x$ or $8(N-1)/P_y$ bytes.</li>
+</ul>
+
+</section>
+<section>
+<h2><span>3</span>Design choices</h2>
+<ul>
+<li>C++17; grid in one contiguous <code>std::vector&lt;double&gt;</code>; two time levels swapped with <code>std::swap</code>; one shared <code>stencil()</code> function for every version.</li>
+<li><b>Strips</b>: rows split evenly (first $(N-1)\bmod P$ ranks get one more), one ghost row above and below, 2 <code>MPI_Sendrecv</code> per step (Sendrecv avoids the Send/Recv deadlock above the eager limit). <code>MPI_PROC_NULL</code> at the plate edges.</li>
+<li><b>Blocks</b>: <code>MPI_Dims_create</code> + <code>MPI_Cart_create</code> (non-periodic) + <code>MPI_Cart_shift</code>; ghost layer on 4 sides; columns sent with <code>MPI_Type_vector</code> (no manual packing); 4 <code>MPI_Sendrecv</code> per step. Corner ghosts not needed (5-point stencil).</li>
+<li>Output gathered on rank 0 with <code>MPI_Gatherv</code>; exchange and compute timed separately, <code>MPI_Reduce(MAX)</code>.</li>
+<li>Bit-identical results: fixed order of additions and <code>-ffp-contract=off</code> (no FMA on ARM).</li>
+</ul>
+</section>
+</div>
+<div class="page">
+<section>
+<div class="fig"><img src="decomp.png" alt="strips and blocks with ghost layers" style="width:80%;margin:2px auto"><br>Strips (left) and 3×2 blocks (right); dashed = ghost layers.</div>
+
+</section>
+<section>
+<h2><span>4</span>Quick results and proof of convergence</h2>
+<div class="row">
+<div style="flex:1">
+<p><b>Convergence</b> (test V, $T=0.05$, $r=0.2$):</p>
+<table>
+<tr><th>N</th><th>‖e‖∞</th><th>‖e‖₂,ₕ</th><th>order</th></tr>
+<tr><td>16</td><td>1.663e-3</td><td>8.317e-4</td><td>—</td></tr>
+<tr><td>32</td><td>4.142e-4</td><td>2.071e-4</td><td>2.006</td></tr>
+<tr><td>64</td><td>1.034e-4</td><td>5.172e-5</td><td>2.001</td></tr>
+<tr><td>128</td><td>2.585e-5</td><td>1.293e-5</td><td>2.000</td></tr>
+<tr><td>256</td><td>6.463e-6</td><td>3.232e-6</td><td>2.000</td></tr>
+</table>
+<p>Observed order → 2, as predicted.</p>
+</div>
+<img src="../results/convergence.png" alt="convergence log-log plot" style="width:48%">
+</div>
+<ul>
+<li><b>Correctness</b> (<code>scripts/check_correctness.sh</code>, <code>cmp</code> against serial): 234/234 bit-identical on one VM, 156/156 on the 3-VM cluster (Cases 1, 2; N ∈ {8, 9, 64, 101, 256}; strips and blocks; P = 1…8, mixed ARM/x86). Largest difference: 0.</li>
+<li><b>Single node</b> (N = 2048): 1.8 ms/step (reina), 3.4 (carla), 3.9 (nour).</li>
+<li><b>Inside one VM</b>: best S(3) = 1.9 at N = 2048; about 1.4 at N = 8192 (memory-bound).</li>
+<li><b>Across VMs</b>: 0.2–20 s per step, over 99% of it communication, so S ≪ 1 for every N we can run. Model at N = 2048, P = 2: 518 ms/step, measured 492 ms.</li>
+<li><b>Crossover</b>: never over Tailscale (model needs N of a few 10⁵); on a real cluster ($t_s$ = 1 µs) the model gives N ≥ 64.</li>
+<li>Runs inside one VM: 500 steps, median of 3. Runs across VMs: 5–20 steps, 1 repetition (0.2–20 s per step).</li>
+</ul>
+<div class="fig"><img src="../results/perf/strong_N2048.png" alt="strong scaling N=2048: speed-up, efficiency, communication share" style="width:100%;margin:2px auto"><br>Strong scaling, N = 2048: speed-up (gray = model), efficiency and communication share. map-by slot fills one VM first; map-by node spreads over the VMs.</div>
+</section>
+</div>
+</body>
+</html>
