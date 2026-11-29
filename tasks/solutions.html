@@ -6,243 +6,769 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
-  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+  onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}]});"></script>
 <style>
-  body { font-family: Georgia, "Times New Roman", serif; max-width: 800px; margin: 24px auto; padding: 0 16px; line-height: 1.45; font-size: 11pt; color: #111; background: #fff; }
-  h1 { font-size: 20pt; margin-bottom: 0; }
-  h2 { font-size: 14pt; border-bottom: 1px solid #999; margin-top: 28px; }
-  h3 { font-size: 11.5pt; margin: 18px 0 6px; }
+  @page { size: A4; margin: 15mm 16mm; }
+  body { font-family: Cambria, Georgia, serif; max-width: 800px; margin: 0 auto; line-height: 1.45; font-size: 11pt; color: #17375E; background: #fff; }
+  .head { display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 6px; border-bottom: 3px solid #A59481; margin-bottom: 8px; }
+  .head img { height: 58px; }
+  .head .meta { text-align: right; font-size: 9pt; line-height: 1.35; }
+  h1 { font-size: 18pt; margin: 6px 0 2px; color: #0A1C72; font-weight: normal; }
+  h2 { font-size: 14pt; color: #0A1C72; font-weight: normal; margin: 26px 0 6px; border-bottom: 1px solid #BFB3A7; }
+  h3 { font-size: 12pt; color: #0A1C72; margin: 18px 0 6px; }
+  h4 { font-size: 11pt; margin: 12px 0 4px; }
   table { border-collapse: collapse; margin: 8px 0; font-size: 10pt; }
-  td, th { border: 1px solid #aaa; padding: 3px 8px; text-align: right; }
-  img { max-width: 100%; display: block; margin: 8px auto; }
-  .small { width: 60%; }
-  pre { background: #f4f4f4; padding: 8px; font-size: 9pt; overflow-x: auto; }
-  .meta { color: #444; }
-  @media print { h2 { page-break-after: avoid; } img { page-break-inside: avoid; } }
+  td, th { border: 1px solid #BFB3A7; padding: 3px 8px; text-align: left; vertical-align: top; }
+  th { background: #0A1C72; color: #fff; font-weight: normal; }
+  pre { background: #F3F0EC; padding: 8px; font-size: 9pt; white-space: pre-wrap; border-radius: 4px; }
+  .box { background: #F3F0EC; border-radius: 6px; padding: 6px 10px; margin: 8px 0; }
+  .empty { height: 60px; }
+  @media print { h2, h3, h4 { page-break-after: avoid; } table, .box { page-break-inside: avoid; } }
 </style>
 </head>
 <body>
+<div class="head">
+<img src="../report/usj_logo.png" alt="USJ, Faculté d'ingénierie">
+<div class="meta"><b>Parallel Programming</b> · Semester 5<br>Reina Taher (230134) · Carla Youness (232771) · Nour El Saghir (230520)<br>ESIB · November 2026</div>
+</div>
 <h1>Numerical Methods for the Heat Equation — Task Solutions</h1>
-<p class="meta">Parallel Programming, ESIB — Team: ______________________ — Programs: <code>tasks/numerics_tasks.py</code>, <code>scripts/convergence.py</code>, <code>scripts/unstable.sh</code></p>
 
 <h2>Chapter 1 — The physical model</h2>
 
-<h3>Task 1.1 (Mean-value formula)</h3>
-<p><b>Step 1 — Taylor expansion.</b> Put $a=r\cos\varphi$, $b=r\sin\varphi$ in the two-variable expansion (all derivatives at $(x,y)$):
-$$u(x+a,y+b)=u+a\,u_x+b\,u_y+\tfrac12\left(a^2u_{xx}+2ab\,u_{xy}+b^2u_{yy}\right)+C_3(a,b)+O(r^4),$$
-where $C_3$ collects the third-order terms $\frac16(a^3u_{xxx}+3a^2b\,u_{xxy}+3ab^2u_{xyy}+b^3u_{yyy})$. Substituting $a,b$:
-$$u(x+r\cos\varphi,y+r\sin\varphi)=u+r\cos\varphi\,u_x+r\sin\varphi\,u_y+\frac{r^2}{2}\left(\cos^2\!\varphi\,u_{xx}+2\cos\varphi\sin\varphi\,u_{xy}+\sin^2\!\varphi\,u_{yy}\right)+C_3+O(r^4).$$
-<b>Step 2 — integrals needed.</b> Over $[0,2\pi]$:
-$\int\!1\,d\varphi=2\pi$, $\int\cos\varphi\,d\varphi=[\sin\varphi]_0^{2\pi}=0$, $\int\sin\varphi\,d\varphi=[-\cos\varphi]_0^{2\pi}=0$,
-$\int\cos\varphi\sin\varphi\,d\varphi=\int\tfrac12\sin2\varphi\,d\varphi=[-\tfrac14\cos2\varphi]_0^{2\pi}=0$,
-$\int\cos^2\varphi\,d\varphi=\int\tfrac{1+\cos2\varphi}{2}d\varphi=\pi$, and likewise $\int\sin^2\varphi\,d\varphi=\int\tfrac{1-\cos2\varphi}{2}d\varphi=\pi$.<br>
-<b>Step 3 — integrate term by term.</b>
-$$\int_0^{2\pi}u(x+r\cos\varphi,y+r\sin\varphi)\,d\varphi=2\pi u+r u_x\cdot0+r u_y\cdot0+\frac{r^2}{2}\left(\pi u_{xx}+2u_{xy}\cdot0+\pi u_{yy}\right)+\int_0^{2\pi}C_3\,d\varphi+O(r^4).$$
-<b>Step 4 — the cubic terms vanish.</b> $C_3$ is $r^3$ times a combination of $\cos^3\varphi$, $\cos^2\varphi\sin\varphi$, $\cos\varphi\sin^2\varphi$, $\sin^3\varphi$. Each is odd under $\varphi\mapsto\varphi+\pi$ (both $\cos$ and $\sin$ change sign, so a product of three changes sign), hence its integral over a full period is $0$. So the first non-zero correction after $r^2$ is of order $r^4$.<br>
-<b>Step 5 — divide by $2\pi$.</b>
-$$\frac1{2\pi}\int_0^{2\pi}u(x+r\cos\varphi,y+r\sin\varphi)\,d\varphi=u+\frac{r^2}{2}\cdot\frac{\pi\,(u_{xx}+u_{yy})}{2\pi}+O(r^4)=u(x,y)+\frac{r^2}{4}\nabla^2u(x,y)+O(r^4).\ \blacksquare$$</p>
+<h3>Task 1.1 — Checking the mean-value formula</h3>
+<p>We want to prove:</p>
+\[ \boxed{ \frac{1}{2\pi}\int_0^{2\pi} u(x+r\cos\phi,y+r\sin\phi)\,d\phi = u(x,y)+\frac{r^2}{4}\nabla^2u+O(r^4) } \]
+<p>This formula relates the value at the centre of a circle to the average value around the circle.</p>
+<h4>Step 1: Write the two-variable Taylor expansion</h4>
+<p>The general formula is:</p>
+\[ \begin{aligned} u(x+a,y+b)={}&u+a u_x+b u_y\\ &+\frac{1}{2}(a^2u_{xx}+2abu_{xy}+b^2u_{yy})\\ &+O((|a|+|b|)^3) \end{aligned} \]
+<p>In our case:</p>
+\[ a=r\cos\phi,\qquad b=r\sin\phi \]
+<p>Substitute:</p>
+\[ \begin{aligned} u(x+r\cos\phi,y+r\sin\phi) ={}&u+r\cos\phi\,u_x\\ &+r\sin\phi\,u_y\\ &+\frac{r^2}{2}\cos^2\phi\,u_{xx}\\ &+r^2\cos\phi\sin\phi\,u_{xy}\\ &+\frac{r^2}{2}\sin^2\phi\,u_{yy}\\ &+O(r^3) \end{aligned} \]
+<p>All derivatives are evaluated at the centre \((x,y)\).</p>
+<p>We average the values at every point around a circle of radius r.</p>
+<h4>Step 2: Integrate term by term</h4>
+<p>We need the following integrals:</p>
+\[ \int_0^{2\pi}1\,d\phi=2\pi \]
+\[ \int_0^{2\pi}\cos\phi\,d\phi=0 \]
+\[ \int_0^{2\pi}\sin\phi\,d\phi=0 \]
+\[ \int_0^{2\pi}\cos\phi\sin\phi\,d\phi=0 \]
+\[ \int_0^{2\pi}\cos^2\phi\,d\phi=\pi \]
+\[ \int_0^{2\pi}\sin^2\phi\,d\phi=\pi \]
+<p>After integrating, the first derivatives and mixed derivative disappear.</p>
+<p>We obtain:</p>
+\[ \begin{aligned} \frac{1}{2\pi}\int_0^{2\pi}u(\cdots)\,d\phi ={}&\frac{1}{2\pi} \left(2\pi u+\frac{r^2\pi}{2}u_{xx} +\frac{r^2\pi}{2}u_{yy}\right)\\ &+O(r^4) \end{aligned} \]
+<p>The third-order terms also cancel because opposite points on the circle have opposite cubic terms, assuming sufficient smoothness.</p>
+<h4>Step 3: Simplify</h4>
+\[ \text{Average}=u+\frac{r^2}{4}(u_{xx}+u_{yy})+O(r^4) \]
+<p>Since:</p>
+\[ \nabla^2u=u_{xx}+u_{yy} \]
+<p>We obtain:</p>
+\[ \boxed{\text{Average}=u+\frac{r^2}{4}\nabla^2u+O(r^4)} \]
+<h4>Physical interpretation</h4>
+<p>Rearranging:</p>
+\[ \nabla^2u\approx\frac{4}{r^2}(\text{Average}-u) \]
+<p>Average greater than centre: positive Laplacian, centre heats up.<br>
+Average smaller than centre: negative Laplacian, centre cools down.<br>
+Average equal to centre: Laplacian approximately zero.</p>
+<p>This is the same physical idea used in our heat diffusion project.</p>
 
-<h3>Task 1.2 (Dimensional analysis)</h3>
-<p>(a) $[\alpha]=\mathrm{m^2/s}$, $[t]=\mathrm s$, $[L^2]=\mathrm{m^2}$ ⇒ $[\alpha t/L^2]=1$.</p>
-<p>(b) $\tau=L^2/\alpha$ is the only combination with units of time. Since the problem's only parameters are $\alpha$ and $L$, any diffusion time must be $C\cdot\tau$ with $C$ a pure number. For $L=0.1$ m: copper $\tau=0.01/1.1\times10^{-4}\approx 91$ s; steel $\tau=0.01/1.3\times10^{-5}\approx 770$ s ≈ 13 min. Copper evens out about 8× faster than steel — which matches intuition (a copper pan heats evenly, a steel one has hot spots).</p>
-<p>(c) $x=L\hat x$, $t=(L^2/\alpha)\hat t$ ⇒ $\partial_t=\frac{\alpha}{L^2}\partial_{\hat t}$, $\partial_{xx}=\frac1{L^2}\partial_{\hat x\hat x}$, $\partial_{yy}=\frac1{L^2}\partial_{\hat y\hat y}$. Then $u_t=\alpha(u_{xx}+u_{yy})$ becomes $\frac{\alpha}{L^2}u_{\hat t}=\frac{\alpha}{L^2}(u_{\hat x\hat x}+u_{\hat y\hat y})$, i.e. $u_{\hat t}=u_{\hat x\hat x}+u_{\hat y\hat y}$. One solver with $\alpha=1$ on the unit square covers every material and size: physical time is recovered as $t=\hat t\,L^2/\alpha$.</p>
+<h3>Task 1.2 — Dimensional analysis</h3>
+<h4>(a) Show that \(\alpha t/L^2\) is dimensionless</h4>
+<p>We know the units:</p>
+\[ [\alpha]=\frac{m^2}{s} \]
+\[ [t]=s,\qquad [L]=m \]
+<p>Therefore:</p>
+\[ \left[\frac{\alpha t}{L^2}\right] = \frac{(m^2/s)\times s}{m^2} \]
+\[ \boxed{\left[\frac{\alpha t}{L^2}\right]=1} \]
+<p>All units cancel. Therefore, the combination is dimensionless.</p>
+<h4>(b) Find a combination with units of time</h4>
+<p>We want to combine \(L\) and \(\alpha\) to obtain seconds.</p>
+\[ \tau=L^a\alpha^b \]
+<p>Using their units:</p>
+\[ [\tau]=m^a(m^2s^{-1})^b \]
+\[ [\tau]=m^{a+2b}s^{-b} \]
+<p>We want:</p>
+\[ [\tau]=m^0s^1 \]
+<p>Therefore:</p>
+\[ -b=1\Rightarrow b=-1 \]
+\[ a+2b=0\Rightarrow a=2 \]
+<p>Hence:</p>
+\[ \boxed{\tau=\frac{L^2}{\alpha}} \]
+<p>This is the characteristic diffusion time.</p>
+<p>Using only \(L\) and \(\alpha\), any characteristic heat diffusion time must have the form:</p>
+\[ t=C\frac{L^2}{\alpha} \]
+<p>Where \(C\) is a dimensionless constant depending on the geometry, conditions and definition of diffusion time.</p>
+<h4>Calculate for copper and steel</h4>
+<p>Given:</p>
+\[ L=10\text{ cm}=0.1\text{ m} \]
+<p>Using representative thermal diffusivities:</p>
+\[ \alpha_{\text{copper}}=1.1\times10^{-4}\ m^2/s \]
+\[ \alpha_{\text{steel}}=1.3\times10^{-5}\ m^2/s \]
+<p>Copper:</p>
+\[ \tau_{\text{copper}} =\frac{(0.1)^2}{1.1\times10^{-4}} \]
+\[ \boxed{\tau_{\text{copper}}=90.91\ s} \]
+<p>Steel:</p>
+\[ \tau_{\text{steel}} =\frac{(0.1)^2}{1.3\times10^{-5}} \]
+\[ \boxed{\tau_{\text{steel}}=769.23\ s} \]
+<div class="box"><p><b>Characteristic diffusion time</b><br>Copper<br>90.9 s<br>Steel<br>769.2 s<br>Comparison for the same distance of 10 cm.</p></div>
+<p>The ratio is:</p>
+\[ \frac{\tau_{\text{steel}}}{\tau_{\text{copper}}} =\frac{769.23}{90.91}=8.46 \]
+<p>Copper diffuses heat approximately 8.46 times faster for the same characteristic distance.</p>
+<p>This matches our intuition because copper has higher thermal diffusivity.</p>
+<h4>(c) Make the heat equation dimensionless</h4>
+<p>The original heat equation is:</p>
+\[ u_t=\alpha(u_{xx}+u_{yy}) \]
+<p>Define:</p>
+\[ \hat{x}=\frac{x}{L},\qquad \hat{y}=\frac{y}{L},\qquad \hat{t}=\frac{\alpha t}{L^2} \]
+<p>Time derivative using the chain rule:</p>
+\[ \frac{\partial u}{\partial t} = \frac{\partial u}{\partial\hat t} \frac{\partial\hat t}{\partial t} \]
+<p>Since:</p>
+\[ \frac{\partial\hat t}{\partial t}=\frac{\alpha}{L^2} \]
+<p>We obtain:</p>
+\[ u_t=\frac{\alpha}{L^2}u_{\hat t} \]
+<p>Spatial derivatives:</p>
+\[ \frac{\partial\hat x}{\partial x}=\frac1L \]
+<p>Therefore:</p>
+\[ u_x=\frac1L u_{\hat x} \]
+<p>Differentiate again:</p>
+\[ u_{xx}=\frac1{L^2}u_{\hat x\hat x} \]
+<p>Similarly:</p>
+\[ u_{yy}=\frac1{L^2}u_{\hat y\hat y} \]
+<p>Substitute into the original equation:</p>
+\[ \frac{\alpha}{L^2}u_{\hat t} = \alpha\left( \frac1{L^2}u_{\hat x\hat x} +\frac1{L^2}u_{\hat y\hat y} \right) \]
+<p>Cancel \(\alpha/L^2\):</p>
+\[ \boxed{u_{\hat t}=u_{\hat x\hat x}+u_{\hat y\hat y}} \]
+<p>Neither \(\alpha\) nor \(L\) appears anymore.</p>
+<p><b>Conclusion:</b> A solver written for \(\alpha=1\) on a unit square can represent different materials and square plate sizes by rescaling the coordinates and time, provided the initial and boundary conditions are scaled consistently.</p>
+<p>To recover physical time:</p>
+\[ \boxed{t=\frac{L^2}{\alpha}\hat t} \]
 
-<h3>Task 1.3 (Fourier modes)</h3>
-<p>Write $X(x)=\sin\frac{m\pi x}{L_x}$, $Y(y)=\sin\frac{n\pi y}{L_y}$, $k=\alpha\pi^2\left(\frac{m^2}{L_x^2}+\frac{n^2}{L_y^2}\right)$, so $u_{mn}=X(x)\,Y(y)\,e^{-kt}$.<br>
-<b>Time derivative:</b> $\partial_tu_{mn}=X\,Y\,\frac{d}{dt}e^{-kt}=-k\,X\,Y\,e^{-kt}=-k\,u_{mn}$.<br>
-<b>Space derivatives:</b> $X'=\frac{m\pi}{L_x}\cos\frac{m\pi x}{L_x}$, $X''=-\left(\frac{m\pi}{L_x}\right)^2\sin\frac{m\pi x}{L_x}=-\frac{m^2\pi^2}{L_x^2}X$, so $\partial_{xx}u_{mn}=-\frac{m^2\pi^2}{L_x^2}u_{mn}$; in the same way $\partial_{yy}u_{mn}=-\frac{n^2\pi^2}{L_y^2}u_{mn}$.<br>
-<b>Check the PDE:</b> $\alpha(\partial_{xx}+\partial_{yy})u_{mn}=-\alpha\pi^2\left(\frac{m^2}{L_x^2}+\frac{n^2}{L_y^2}\right)u_{mn}=-k\,u_{mn}=\partial_tu_{mn}$ ✓.<br>
-<b>Boundary values:</b> $x=0$: $X(0)=\sin0=0$; $x=L_x$: $X(L_x)=\sin(m\pi)=0$ since $m$ is an integer; likewise $Y(0)=Y(L_y)=0$. So $u_{mn}=0$ on all four edges for every $t$.<br>
-<b>Initial condition:</b> $t=0$ gives $e^0=1$: $u_{mn}(x,y,0)=\sin\frac{m\pi x}{L_x}\sin\frac{n\pi y}{L_y}$.</p>
+<h3>Task 1.3 — Fourier modes</h3>
+<p>We are given:</p>
+\[ u_{mn}(x,y,t)= \sin\left(\frac{m\pi x}{L_x}\right) \sin\left(\frac{n\pi y}{L_y}\right) e^{-\alpha\pi^2 \left(\frac{m^2}{L_x^2}+\frac{n^2}{L_y^2}\right)t} \]
+<p>We need to show that it satisfies:</p>
+\[ u_t=\alpha(u_{xx}+u_{yy}) \]
+<h4>Step 1: Calculate the time derivative</h4>
+<p>Only the exponential depends on time.</p>
+\[ u_t=-\alpha\pi^2 \left(\frac{m^2}{L_x^2}+\frac{n^2}{L_y^2}\right)u_{mn} \]
+<h4>Step 2: Calculate the second derivative with respect to x</h4>
+<p>Remember:</p>
+\[ \frac{d}{dx}\sin(ax)=a\cos(ax) \]
+\[ \frac{d^2}{dx^2}\sin(ax)=-a^2\sin(ax) \]
+<p>Therefore:</p>
+\[ u_{xx}=-\left(\frac{m\pi}{L_x}\right)^2u_{mn} \]
+<h4>Step 3: Calculate the second derivative with respect to y</h4>
+<p>Similarly:</p>
+\[ u_{yy}=-\left(\frac{n\pi}{L_y}\right)^2u_{mn} \]
+<h4>Step 4: Substitute into the heat equation</h4>
+\[ \alpha(u_{xx}+u_{yy}) = -\alpha\pi^2 \left(\frac{m^2}{L_x^2}+\frac{n^2}{L_y^2}\right)u_{mn} \]
+<p>This is exactly the expression obtained for \(u_t\).</p>
+<p>Therefore:</p>
+\[ \boxed{u_t=\alpha(u_{xx}+u_{yy})} \]
+<p>The Fourier mode satisfies the heat equation.</p>
+<h4>Step 5: Check the four boundary conditions</h4>
+<table>
+<tr><th>Boundary</th><th>Sine term</th><th>Result</th></tr>
+<tr><td>\(x=0\)</td><td>\(\sin(0)=0\)</td><td>\(u=0\)</td></tr>
+<tr><td>\(x=L_x\)</td><td>\(\sin(m\pi)=0\)</td><td>\(u=0\)</td></tr>
+<tr><td>\(y=0\)</td><td>\(\sin(0)=0\)</td><td>\(u=0\)</td></tr>
+<tr><td>\(y=L_y\)</td><td>\(\sin(n\pi)=0\)</td><td>\(u=0\)</td></tr>
+</table>
+<p>Because \(m,n\) are integers, the solution vanishes on all four edges.</p>
+<h4>Step 6: Find the initial condition</h4>
+<p>At \(t=0\):</p>
+\[ e^0=1 \]
+<p>Therefore:</p>
+\[ \boxed{ u_{mn}(x,y,0)= \sin\left(\frac{m\pi x}{L_x}\right) \sin\left(\frac{n\pi y}{L_y}\right) } \]
+<h4>Relation to our project — Case V</h4>
+<p>We use:</p>
+\[ m=n=1,\qquad L_x=L_y=1,\qquad\alpha=1 \]
+<p>Therefore, the exact solution becomes:</p>
+\[ \boxed{u(x,y,t)=\sin(\pi x)\sin(\pi y)e^{-2\pi^2t}} \]
+<p>And the initial condition is:</p>
+\[ \boxed{u(x,y,0)=\sin(\pi x)\sin(\pi y)} \]
+<p>We use this exact solution to verify the accuracy and convergence of our numerical solver.</p>
 
-<h2>Chapter 2 — Mathematical toolbox</h2>
-<h3>Task 2.1 (Expansions)</h3>
-<p>(a) $f(x+h)=f+hf'+\frac{h^2}{2}f''+\frac{h^3}{6}f'''+\frac{h^4}{24}f''''+O(h^5)$<br>
-(b) $f(x-h)=f-hf'+\frac{h^2}{2}f''-\frac{h^3}{6}f'''+\frac{h^4}{24}f''''+O(h^5)$: the odd-order terms change sign because $(-h)^k=-h^k$ for odd $k$.<br>
-(c) Replace $h$ by $2h$ in (a): $f(x+2h)=f+(2h)f'+\frac{(2h)^2}{2}f''+\frac{(2h)^3}{6}f'''+\frac{(2h)^4}{24}f''''+O(h^5)$, and with $(2h)^2=4h^2$, $(2h)^3=8h^3$, $(2h)^4=16h^4$:
-$f(x+2h)=f+2hf'+2h^2f''+\frac43h^3f'''+\frac23h^4f''''+O(h^5)$.</p>
+<h2>Chapter 2 — Mathematical tools</h2>
 
-<h2>Chapter 3 — Finite differences</h2>
-<h3>Task 3.1 (Backward difference)</h3>
-<p>Taylor with remainder (Theorem 2.2 with $-h$): $f(x-h)=f(x)-hf'(x)+\frac{h^2}{2}f''(\xi)$, $\xi\in(x-h,x)$.<br>
-Then $f(x)-f(x-h)=hf'(x)-\frac{h^2}{2}f''(\xi)$, and dividing by $h$:
-$$D_-f(x)=\frac{f(x)-f(x-h)}{h}=f'(x)-\frac h2f''(\xi).$$
-Truncation error $\tau(h)=D_-f-f'=-\frac h2f''(\xi)$. Since $f''$ is bounded near $x$, $|\tau|\le\frac h2\max|f''|=O(h)$: <b>first order</b>, with the same size of error as the forward difference but opposite sign.</p>
+<h3>Task 2.1 — Taylor expansions</h3>
+<p>The general Taylor expansion is:</p>
+\[ \begin{aligned} f(x+a)={}&f(x)+af'(x)+\frac{a^2}{2!}f''(x)\\ &+\frac{a^3}{3!}f'''(x) +\frac{a^4}{4!}f^{(4)}(x)+O(a^5) \end{aligned} \]
+<h4>(a) Expand \(f(x+h)\)</h4>
+<p>Substitute \(a=h\):</p>
+\[ \boxed{ \begin{aligned} f(x+h)={}&f(x)+hf'(x)+\frac{h^2}{2}f''(x)\\ &+\frac{h^3}{6}f'''(x) +\frac{h^4}{24}f^{(4)}(x)+O(h^5) \end{aligned} } \]
+<h4>(b) Expand \(f(x-h)\)</h4>
+<p>Substitute \(a=-h\):</p>
+\[ \boxed{ \begin{aligned} f(x-h)={}&f(x)-hf'(x)+\frac{h^2}{2}f''(x)\\ &-\frac{h^3}{6}f'''(x) +\frac{h^4}{24}f^{(4)}(x)+O(h^5) \end{aligned} } \]
+<h4>Which terms change sign?</h4>
+<table>
+<tr><th>Power</th><th>Sign</th></tr>
+<tr><td>\(h\)</td><td>Changes</td></tr>
+<tr><td>\(h^2\)</td><td>Remains positive</td></tr>
+<tr><td>\(h^3\)</td><td>Changes</td></tr>
+<tr><td>\(h^4\)</td><td>Remains positive</td></tr>
+</table>
+<p>Odd powers change sign because:</p>
+\[ (-h)^1=-h,\qquad(-h)^3=-h^3 \]
+<p>Even powers remain positive because:</p>
+\[ (-h)^2=h^2,\qquad(-h)^4=h^4 \]
+<h4>(c) Expand \(f(x+2h)\)</h4>
+<p>Substitute \(a=2h\):</p>
+\[ \begin{aligned} f(x+2h)={}&f(x)+2hf'(x) +\frac{(2h)^2}{2}f''(x)\\ &+\frac{(2h)^3}{6}f'''(x) +\frac{(2h)^4}{24}f^{(4)}(x)+O(h^5) \end{aligned} \]
+<p>Simplify:</p>
+\[ \boxed{ \begin{aligned} f(x+2h)={}&f(x)+2hf'(x)+2h^2f''(x)\\ &+\frac43h^3f'''(x) +\frac23h^4f^{(4)}(x)+O(h^5) \end{aligned} } \]
+<p><b>Important:</b> These Taylor expansions are the tools we use to derive finite-difference formulas and determine their truncation errors.</p>
 
-<h3>Task 3.2 (Second derivative)</h3>
-<p>(a) In Example 3.5 we <em>subtracted</em> the expansions to keep $f'$; here we <em>add</em> them so that the odd terms ($f'$, $f'''$) cancel and $f''$ survives. From Task 2.1 (a), (b), going one order further ($h^5$ terms cancel too):
-$$\begin{aligned}
-f(x+h)&=f+hf'+\tfrac{h^2}{2}f''+\tfrac{h^3}{6}f'''+\tfrac{h^4}{24}f''''+\tfrac{h^5}{120}f^{(5)}+O(h^6)\\
-f(x-h)&=f-hf'+\tfrac{h^2}{2}f''-\tfrac{h^3}{6}f'''+\tfrac{h^4}{24}f''''-\tfrac{h^5}{120}f^{(5)}+O(h^6)\\
-\text{sum: }f(x+h)+f(x-h)&=2f+h^2f''+\tfrac{2h^4}{24}f''''+O(h^6)=2f+h^2f''+\tfrac{h^4}{12}f''''+O(h^6).
-\end{aligned}$$
-Move $2f$ to the left and divide by $h^2$:
-$$\frac{f(x+h)-2f(x)+f(x-h)}{h^2}=f''(x)+\frac{h^2}{12}f''''(x)+O(h^4).$$
-Dropping the error terms gives
-$$D_2f(x)=\frac{f(x-h)-2f(x)+f(x+h)}{h^2}.$$
-<em>Check by undetermined coefficients:</em> $\frac{a f(x-h)+b f(x)+c f(x+h)}{h^2}=\frac{(a+b+c)f+h(c-a)f'+\frac{h^2}{2}(a+c)f''+\frac{h^3}{6}(c-a)f'''+O(h^4)}{h^2}$. Matching $f''$ requires $a+b+c=0$ (no $f/h^2$ term), $c-a=0$ (no $f'/h$ term), $\frac{a+c}{2}=1$ ⇒ $a=c=1$, $b=-2$ — the same formula.<br>
-(b) From the line above, $\tau(h)=D_2f-f''=\frac{h^2}{12}f''''(x)+O(h^4)$. Leading term $\frac{h^2}{12}f''''(x)$ ⇒ <b>second order</b>: halving $h$ divides the error by 4.<br>
-(c) $f=\sin$, $x=1$ ($f''(1)=-\sin 1$, and predicted error $\frac{h^2}{12}\sin 1$):</p>
-<table><tr><th>h</th><th>|D₂f − f″|</th><th>ratio</th><th>p_obs</th><th>h²/12·|f⁗|</th></tr>
-<tr><td>0.1</td><td>7.0099e-4</td><td>—</td><td>—</td><td>7.0123e-4</td></tr>
-<tr><td>0.05</td><td>1.7529e-4</td><td>3.999</td><td>2.000</td><td>1.7531e-4</td></tr>
-<tr><td>0.025</td><td>4.3826e-5</td><td>4.000</td><td>2.000</td><td>4.3827e-5</td></tr>
-<tr><td>0.0125</td><td>1.0957e-5</td><td>4.000</td><td>2.000</td><td>1.0957e-5</td></tr></table>
-<p>Ratio 4 ⇒ order 2, and the error matches the leading term almost exactly.</p>
+<h2>Chapter 3 — Spatial discretization</h2>
 
-<h3>Task 3.3 (Sanity checks)</h3>
-<p>(a) $f=1$: $D_2f=\frac{1-2\cdot1+1}{h^2}=\frac0{h^2}=0$ ✓ (exact $f''=0$).<br>
-$f=x$: $D_2f=\frac{(x-h)-2x+(x+h)}{h^2}=\frac{x-h-2x+x+h}{h^2}=\frac0{h^2}=0$ ✓.<br>
-$f=x^2$: $(x-h)^2=x^2-2xh+h^2$, $(x+h)^2=x^2+2xh+h^2$, so $D_2f=\frac{x^2-2xh+h^2-2x^2+x^2+2xh+h^2}{h^2}=\frac{2h^2}{h^2}=2$ ✓ (exact $f''=2$).<br> A reasonable approximation must be exact here: for polynomials of degree ≤ 2 (in fact ≤ 3) $f''''=0$, so the truncation error vanishes; any consistent formula must reproduce the second derivative of the functions it is built to match.<br>
-(b) Coefficients $1,-2,1$ sum to $0$: the formula annihilates constants, as the derivative of a constant must be zero.<br>
-(c) $D_2f(x)=\frac{2}{h^2}\left(\frac{f(x-h)+f(x+h)}{2}-f(x)\right)$: proportional to how much the average of the two neighbours exceeds the value at $x$ — the 1D version of Section 1.4.</p>
+<h3>Task 3.1 — The backward difference</h3>
+<p>We are given:</p>
+\[ D^-f(x)=\frac{f(x)-f(x-h)}{h} \]
+<p>We need to find the truncation error and determine the order.</p>
+<h4>Step 1: Expand \(f(x-h)\)</h4>
+\[ f(x-h)=f(x)-hf'(x)+\frac{h^2}{2}f''(x) -\frac{h^3}{6}f'''(x)+O(h^4) \]
+<h4>Step 2: Substitute into the backward difference</h4>
+\[ D^-f(x)= \frac{ f(x)-[f(x)-hf'(x)+\frac{h^2}{2}f''(x) -\frac{h^3}{6}f'''(x)+O(h^4)] }{h} \]
+<p>Cancel \(f(x)\):</p>
+\[ D^-f(x)= \frac{hf'(x)-\frac{h^2}{2}f''(x) +\frac{h^3}{6}f'''(x)+O(h^4)}{h} \]
+<p>Divide by \(h\):</p>
+\[ D^-f(x)=f'(x)-\frac h2f''(x) +\frac{h^2}{6}f'''(x)+O(h^3) \]
+<h4>Step 3: Find the truncation error</h4>
+<p>Using the definition:</p>
+\[ \tau=D^-f(x)-f'(x) \]
+<p>We obtain:</p>
+\[ \boxed{\tau=-\frac h2f''(x)+O(h^2)} \]
+<p>The leading error contains \(h^1\).</p>
+<p>Therefore:</p>
+\[ \boxed{\tau=O(h)} \]
+<p><b>Conclusion:</b> The backward difference is first-order accurate.</p>
+<p>If we halve \(h\), the error is approximately divided by 2.</p>
 
-<h3>Task 3.4 (Discrete Laplacian)</h3>
-<p>(a) $\partial_{xx}u(x_i,y_j)\approx\frac{u_{i+1,j}-2u_{i,j}+u_{i-1,j}}{\Delta x^2}$ &nbsp; (b) $\partial_{yy}u\approx\frac{u_{i,j+1}-2u_{i,j}+u_{i,j-1}}{\Delta y^2}$<br>
-(c) Adding (a) and (b):
-$$\nabla_h^2u_{i,j}=\frac{u_{i+1,j}-2u_{i,j}+u_{i-1,j}}{\Delta x^2}+\frac{u_{i,j+1}-2u_{i,j}+u_{i,j-1}}{\Delta y^2}.$$
-Error: applying Task 3.2(b) along the line $y=y_j$ (with $y$ frozen) gives $\frac{u_{i+1,j}-2u_{i,j}+u_{i-1,j}}{\Delta x^2}=u_{xx}+\frac{\Delta x^2}{12}u_{xxxx}+O(\Delta x^4)$, and along $x=x_i$: $\frac{u_{i,j+1}-2u_{i,j}+u_{i,j-1}}{\Delta y^2}=u_{yy}+\frac{\Delta y^2}{12}u_{yyyy}+O(\Delta y^4)$. Adding:
-$$\nabla_h^2u_{i,j}-\nabla^2u(x_i,y_j)=\frac{\Delta x^2}{12}u_{xxxx}+\frac{\Delta y^2}{12}u_{yyyy}+O(\Delta x^4+\Delta y^4)=O(\Delta x^2)+O(\Delta y^2).$$
-(d) $\Delta x=\Delta y=h$: $\displaystyle\nabla_h^2u_{i,j}=\frac{u_{i+1,j}+u_{i-1,j}+u_{i,j+1}+u_{i,j-1}-4u_{i,j}}{h^2}$.<br>
-(e) 5-point “plus” stencil (weights × $1/h^2$):</p>
-<pre>
-              (i,j+1): +1
- (i-1,j): +1   (i,j): -4   (i+1,j): +1
-              (i,j-1): +1
-</pre>
-<p>(f) $\nabla_h^2u_{i,j}=\frac{4}{h^2}\left(\bar u-u_{i,j}\right)$ with $\bar u$ the average of the 4 neighbours. The mean-value formula with $r=h$ gives $\bar u_{\text{circle}}-u\approx\frac{h^2}{4}\nabla^2u$, i.e. $\nabla^2u\approx\frac4{h^2}(\bar u-u)$: the same story, with the circle sampled at its 4 grid points.</p>
+<h3>Task 3.2 — A finite difference for \(f''\)</h3>
+<h4>(a) Derive an approximation of the second derivative</h4>
+<p>We have three values:</p>
+\[ f(x-h),\quad f(x),\quad f(x+h) \]
+<h4>Method 1: Taylor expansions</h4>
+<p>Write:</p>
+\[ \begin{aligned} f(x+h)={}&f(x)+hf'(x)+\frac{h^2}{2}f''(x)\\ &+\frac{h^3}{6}f'''(x) +\frac{h^4}{24}f^{(4)}(x) +\frac{h^5}{120}f^{(5)}(x)+O(h^6) \end{aligned} \]
+<p>And:</p>
+\[ \begin{aligned} f(x-h)={}&f(x)-hf'(x)+\frac{h^2}{2}f''(x)\\ &-\frac{h^3}{6}f'''(x) +\frac{h^4}{24}f^{(4)}(x) -\frac{h^5}{120}f^{(5)}(x)+O(h^6) \end{aligned} \]
+<p>Add the two expansions.</p>
+<p>All odd terms cancel:</p>
+\[ f(x+h)+f(x-h) =2f(x)+h^2f''(x)+\frac{h^4}{12}f^{(4)}(x)+O(h^6) \]
+<p>Move \(2f(x)\) to the left:</p>
+\[ f(x-h)-2f(x)+f(x+h) =h^2f''(x)+\frac{h^4}{12}f^{(4)}(x)+O(h^6) \]
+<p>Divide by \(h^2\):</p>
+\[ \frac{f(x-h)-2f(x)+f(x+h)}{h^2} =f''(x)+\frac{h^2}{12}f^{(4)}(x)+O(h^4) \]
+<p>Therefore:</p>
+\[ \boxed{D_2f(x)=\frac{f(x-h)-2f(x)+f(x+h)}{h^2}} \]
+<h4>Method 2: Undetermined coefficients</h4>
+<p>Assume:</p>
+\[ D_2f(x)=\frac{af(x-h)+bf(x)+cf(x+h)}{h^2} \]
+<p>Substitute the Taylor expansions and group the terms:</p>
+\[ \begin{aligned} D_2f(x)={}&\frac{a+b+c}{h^2}f(x)\\ &+\frac{-a+c}{h}f'(x)\\ &+\frac{a+c}{2}f''(x)\\ &+\frac{h(-a+c)}6f'''(x)+\cdots \end{aligned} \]
+<p>We want to keep \(f''(x)\) with coefficient 1 and cancel the lower derivatives.</p>
+<p>Therefore:</p>
+\[ \begin{cases} a+b+c=0\\ -a+c=0\\ \frac{a+c}{2}=1 \end{cases} \]
+<p>From the second equation:</p>
+\[ c=a \]
+<p>From the third equation:</p>
+\[ \frac{2a}{2}=1\Rightarrow a=1 \]
+<p>Therefore:</p>
+\[ c=1 \]
+<p>From the first equation:</p>
+\[ 1+b+1=0\Rightarrow b=-2 \]
+<p>We obtain the same formula:</p>
+\[ \boxed{D_2f(x)=\frac{f(x-h)-2f(x)+f(x+h)}{h^2}} \]
+<h4>(b) Find the truncation error</h4>
+<p>From the Taylor expansion:</p>
+\[ D_2f(x)=f''(x)+\frac{h^2}{12}f^{(4)}(x)+O(h^4) \]
+<p>Therefore:</p>
+\[ \boxed{\tau=D_2f(x)-f''(x) =\frac{h^2}{12}f^{(4)}(x)+O(h^4)} \]
+<p>The leading error contains \(h^2\).</p>
+\[ \boxed{\tau=O(h^2)} \]
+<p><b>Conclusion:</b> The central second difference is second-order accurate.</p>
+<h4>(c) Check numerically for \(f(x)=\sin x\) at \(x=1\)</h4>
+<p>First, calculate the exact second derivative:</p>
+\[ f(x)=\sin x \]
+\[ f'(x)=\cos x \]
+\[ f''(x)=-\sin x \]
+<p>At \(x=1\):</p>
+\[ \boxed{f''(1)=-\sin(1)=-0.8414709848} \]
+<p>The numerical approximation is:</p>
+\[ D_2f(1)=\frac{\sin(1-h)-2\sin(1)+\sin(1+h)}{h^2} \]
+<p>The absolute error is:</p>
+\[ \boxed{E=|D_2f(1)-f''(1)|} \]
+<p>Example for \(h=0.1\):</p>
+\[ D_2f(1)=\frac{\sin(0.9)-2\sin(1)+\sin(1.1)}{0.01} \]
+\[ D_2f(1)=-0.8407699927 \]
+<p>Calculate the error:</p>
+\[ E=|-0.8407699927-(-0.8414709848)| \]
+\[ \boxed{E=7.0099\times10^{-4}} \]
+<p>Repeat for smaller values of \(h\):</p>
+<table>
+<tr><th>\(h\)</th><th>Numerical derivative</th><th>Absolute error</th><th>Error ratio</th></tr>
+<tr><td>0.1</td><td>−0.840769993</td><td>\(7.0099\times10^{-4}\)</td><td>—</td></tr>
+<tr><td>0.05</td><td>−0.841295693</td><td>\(1.7529\times10^{-4}\)</td><td>4.00</td></tr>
+<tr><td>0.025</td><td>−0.841427159</td><td>\(4.3826\times10^{-5}\)</td><td>4.00</td></tr>
+<tr><td>0.0125</td><td>−0.841460028</td><td>\(1.0957\times10^{-5}\)</td><td>4.00</td></tr>
+</table>
+<p>Calculate the convergence order:</p>
+\[ p=\frac{\ln(E_{\text{old}}/E_{\text{new}})}{\ln(2)} \]
+\[ p\approx\frac{\ln(4)}{\ln(2)} \]
+\[ \boxed{p\approx2} \]
+<p><b>Conclusion:</b> Every time we halve \(h\), the error is approximately divided by 4. This confirms second-order convergence.</p>
 
-<h3>Task 3.5 (Round-off)</h3>
-<img class="small" src="out/task3_5.png">
-<table><tr><th>h</th><td>1e-1</td><td>1e-2</td><td>1e-3</td><td>1e-4</td><td>1e-5</td><td>1e-6</td><td>1e-7</td><td>1e-8</td><td>1e-9</td><td>1e-10</td></tr>
-<tr><th>error</th><td>7.0e-4</td><td>7.0e-6</td><td>7.0e-8</td><td>3.0e-9</td><td>7.6e-7</td><td>7.8e-5</td><td>8.8e-3</td><td>1.4</td><td>1.1e2</td><td>0.84</td></tr></table>
-<p>The error stops decreasing at $h\approx10^{-4}$. Total error $\approx\frac{h^2}{12}|f''''|+\frac{4\varepsilon|f|}{h^2}$ (each of the 3 values carries error $\sim\varepsilon|f|$, weights sum in absolute value to 4, divided by $h^2$). Minimising gives $h^{*}\approx(48\varepsilon)^{1/4}\approx3\times10^{-4}$, error $\sim10^{-8}$ — matching the data. Below that, round-off grows like $h^{-2}$ (faster than for first derivatives, where $h^{*}\sim\sqrt\varepsilon$). At $h=10^{-10}$ the three values are equal in floating point, $D_2f=0$ and the error is just $|f''(1)|=\sin 1=0.84$.</p>
+<h3>Task 3.3 — Sanity checks on your formula</h3>
+<p>We use the formula obtained in Task 3.2:</p>
+\[ D_2f(x)=\frac{f(x-h)-2f(x)+f(x+h)}{h^2} \]
+<h4>(a) Test three simple functions</h4>
+<p><b>Case 1: \(f(x)=1\)</b></p>
+<p>The exact second derivative is:</p>
+\[ f''(x)=0 \]
+<p>Apply the formula:</p>
+\[ D_2f(x)=\frac{1-2(1)+1}{h^2} \]
+\[ \boxed{D_2f(x)=0} \]
+<p><b>Case 2: \(f(x)=x\)</b></p>
+<p>The exact second derivative is:</p>
+\[ f''(x)=0 \]
+<p>Apply the formula:</p>
+\[ D_2f(x)=\frac{(x-h)-2x+(x+h)}{h^2} \]
+<p>Simplify:</p>
+\[ D_2f(x)=\frac{x-h-2x+x+h}{h^2} \]
+\[ \boxed{D_2f(x)=0} \]
+<p><b>Case 3: \(f(x)=x^2\)</b></p>
+<p>The exact second derivative is:</p>
+\[ f''(x)=2 \]
+<p>Apply the formula:</p>
+\[ D_2f(x)=\frac{(x-h)^2-2x^2+(x+h)^2}{h^2} \]
+<p>Expand:</p>
+\[ D_2f(x)= \frac{x^2-2xh+h^2-2x^2+x^2+2xh+h^2}{h^2} \]
+<p>Cancel the terms:</p>
+\[ D_2f(x)=\frac{2h^2}{h^2} \]
+\[ \boxed{D_2f(x)=2} \]
+<div class="box"><p>Constant<br>\(f(x)=1\)\(f''(x)=0\)<br>Linear<br>\(f(x)=x\)\(f''(x)=0\)<br>Quadratic<br>\(f(x)=x^2\)\(f''(x)=2\)</p></div>
+<p><b>Why must the formula pass these tests?</b></p>
+<p>Because the second derivative measures curvature. Constant and linear functions have zero curvature, while the quadratic function has a constant second derivative of 2.</p>
+<p>These are basic consistency tests for our second-order formula.</p>
+<h4>(b) Add the coefficients</h4>
+<p>The coefficients are:</p>
+\[ 1,\quad-2,\quad1 \]
+<p>Their sum is:</p>
+\[ \boxed{1-2+1=0} \]
+<p><b>Why zero?</b></p>
+<p>Because if all three values are equal to a constant \(C\):</p>
+\[ D_2f(x)=\frac{C-2C+C}{h^2}=0 \]
+<p>A constant function must have a zero second derivative.</p>
+<p>In the heat equation, a uniform temperature distribution must produce no temperature change.</p>
+<h4>(c) Interpret the formula in words</h4>
+<p>Start with:</p>
+\[ D_2f(x)=\frac{f(x-h)+f(x+h)-2f(x)}{h^2} \]
+<p>Factor 2:</p>
+\[ \boxed{ D_2f(x)=\frac{2}{h^2} \left[ \frac{f(x-h)+f(x+h)}{2}-f(x) \right] } \]
+<p>Notice that:</p>
+\[ \frac{f(x-h)+f(x+h)}2 \]
+<p>is the average of the two neighbours.</p>
+<p>Therefore:</p>
+\[ \boxed{D_2f=\frac{2}{h^2}(\text{Average}-\text{Centre})} \]
+<p>The second derivative compares the centre with the average of its neighbours.</p>
+<p><b>Physical interpretation:</b></p>
+<p>Average greater than centre: positive second difference.<br>
+Average smaller than centre: negative second difference.<br>
+Average equal to centre: zero second difference.</p>
+<p>This is the one-dimensional version of the mean-value formula studied in Chapter 1.</p>
 
-<h2>Chapter 4 — ODE methods</h2>
-<h3>Task 4.1 (Forward Euler experiments), $\lambda=50$</h3>
-<img src="out/task4_1.png">
-<p>(a) $u^{n+1}=(1-\lambda\Delta t)u^n$, program in <code>tasks/numerics_tasks.py</code>.<br>
-(b) Theory: stable iff $\Delta t\le 2/\lambda=0.04$. Measured $u(1)$: $\Delta t=1/30$: $5\times10^{-6}$; $1/26$: $0.12$; $1/25=0.04$: $-1$ ($g=-1$, neutral oscillation); $1/24$: $6.8$; $1/20$: $3.3\times10^3$. The largest non-blow-up step is exactly $0.04$, as predicted.<br>
-(c) At $t=1$ the exact value $e^{-50}\approx2\times10^{-22}$ is so small that absolute errors are meaningless, so we measure the relative error at $t=0.1$:</p>
-<table><tr><th>Δt</th><td>1e-2</td><td>5e-3</td><td>2.5e-3</td><td>1.25e-3</td><td>6.25e-4</td><td>3.125e-4</td></tr>
-<tr><th>rel. error</th><td>0.855</td><td>0.529</td><td>0.289</td><td>0.151</td><td>0.0767</td><td>0.0387</td></tr>
-<tr><th>ratio</th><td>—</td><td>1.62</td><td>1.83</td><td>1.92</td><td>1.96</td><td>1.98</td></tr></table>
-<p>Ratios → 2: first order.<br>
-(d) Backward Euler $u^{n+1}=u^n/(1+\lambda\Delta t)$, $g\in(0,1)$ for all $\Delta t$: no blow-up for any step ($\Delta t=0.5$ gives $u(1)=1.5\times10^{-3}$, monotone decay). It is unconditionally stable, but inaccurate for large $\Delta t$ (decays too slowly).</p>
+<h3>Task 3.4 — The discrete Laplacian</h3>
+<p>The continuous Laplacian in two dimensions is:</p>
+\[ \nabla^2u=\frac{\partial^2u}{\partial x^2} +\frac{\partial^2u}{\partial y^2} \]
+<p>We want to approximate it using grid values.</p>
+<h4>(a) Approximate the second derivative in x</h4>
+<p>Using the formula from Task 3.2:</p>
+\[ \boxed{ u_{xx}(x_i,y_j)\approx \frac{u_{i-1,j}-2u_{i,j}+u_{i+1,j}}{(\Delta x)^2} } \]
+<p>We use the west, centre and east points.</p>
+<p>The truncation error is:</p>
+\[ \tau_x=\frac{(\Delta x)^2}{12}u_{xxxx} +O((\Delta x)^4) \]
+<h4>(b) Approximate the second derivative in y</h4>
+<p>Similarly:</p>
+\[ \boxed{ u_{yy}(x_i,y_j)\approx \frac{u_{i,j-1}-2u_{i,j}+u_{i,j+1}}{(\Delta y)^2} } \]
+<p>We use the south, centre and north points.</p>
+<p>The truncation error is:</p>
+\[ \tau_y=\frac{(\Delta y)^2}{12}u_{yyyy} +O((\Delta y)^4) \]
+<h4>(c) Add the two approximations</h4>
+\[ \boxed{ \begin{aligned} \nabla_h^2u_{i,j}={}& \frac{u_{i-1,j}-2u_{i,j}+u_{i+1,j}}{(\Delta x)^2}\\ &+\frac{u_{i,j-1}-2u_{i,j}+u_{i,j+1}}{(\Delta y)^2} \end{aligned} } \]
+<p>The total truncation error is:</p>
+\[ \tau=\tau_x+\tau_y \]
+<p>Therefore:</p>
+\[ \boxed{\tau=O((\Delta x)^2+(\Delta y)^2)} \]
+<p>The discrete Laplacian is second-order accurate in space.</p>
+<h4>(d) Simplify when \(\Delta x=\Delta y=h\)</h4>
+<p>Both denominators become \(h^2\):</p>
+\[ \nabla_h^2u_{i,j}= \frac{ u_{i-1,j}-2u_{i,j}+u_{i+1,j} +u_{i,j-1}-2u_{i,j}+u_{i,j+1} }{h^2} \]
+<p>Combine the centre terms:</p>
+\[ -2u_{i,j}-2u_{i,j}=-4u_{i,j} \]
+<p>Therefore:</p>
+\[ \boxed{ \nabla_h^2u_{i,j}= \frac{u_{i-1,j}+u_{i+1,j}+u_{i,j-1}+u_{i,j+1}-4u_{i,j}}{h^2} } \]
+<p>Using directions:</p>
+\[ \boxed{\nabla_h^2u=\frac{W+E+S+N-4C}{h^2}} \]
+<p>The truncation error becomes:</p>
+\[ \tau=\frac{h^2}{12}(u_{xxxx}+u_{yyyy})+O(h^4) \]
+\[ \boxed{\tau=O(h^2)} \]
+<h4>(e) Draw the stencil and write the weights</h4>
+<p>The weights can also be represented as a matrix:</p>
+\[ \boxed{ \frac1{h^2} \begin{bmatrix} 0&1&0\\ 1&-4&1\\ 0&1&0 \end{bmatrix} } \]
+<p>The formula uses five points:</p>
+<table>
+<tr><th>Point</th><th>Grid location</th><th>Weight</th></tr>
+<tr><td>Centre</td><td>\((i,j)\)</td><td>−4</td></tr>
+<tr><td>West</td><td>\((i-1,j)\)</td><td>1</td></tr>
+<tr><td>East</td><td>\((i+1,j)\)</td><td>1</td></tr>
+<tr><td>South</td><td>\((i,j-1)\)</td><td>1</td></tr>
+<tr><td>North</td><td>\((i,j+1)\)</td><td>1</td></tr>
+</table>
+<p>All weights are divided by \(h^2\). Diagonal points are not needed.</p>
+<h4>(f) Compare with the mean-value formula</h4>
+<p>From Task 1.1:</p>
+\[ \nabla^2u\approx\frac4{r^2} (\text{Circle average}-\text{Centre}) \]
+<p>Our discrete Laplacian is:</p>
+\[ \nabla_h^2u=\frac{W+E+S+N-4C}{h^2} \]
+<p>Factor 4:</p>
+\[ \boxed{ \nabla_h^2u=\frac4{h^2} \left(\frac{W+E+S+N}{4}-C\right) } \]
+<p>Therefore:</p>
+\[ \boxed{\nabla_h^2u=\frac4{h^2}(\text{Average}-\text{Centre})} \]
+<p>Yes, they tell the same physical story.</p>
+<p>The difference is that the continuous formula averages all points around a circle, while the discrete formula uses only four neighbouring grid points.</p>
+<h4>Relation to our project</h4>
+<p>The heat equation is:</p>
+\[ u_t=\alpha\nabla^2u \]
+<p>Using Forward Euler in time:</p>
+\[ \frac{u^{n+1}-u^n}{\Delta t} =\alpha\frac{W+E+S+N-4C}{h^2} \]
+<p>Rearrange:</p>
+\[ u^{n+1}=C+\frac{\alpha\Delta t}{h^2} (W+E+S+N-4C) \]
+<p>Define:</p>
+\[ r=\frac{\alpha\Delta t}{h^2} \]
+<p>We obtain our project's FTCS formula:</p>
+\[ \boxed{u^{n+1}=C+r(W+E+S+N-4C)} \]
+<p>Remember that the discrete Laplacian discretizes space, while the FTCS formula discretizes space and time.</p>
 
-<h2>Chapter 5 — Space and time together</h2>
-<h3>Task 5.1 (1D)</h3>
-<p>(a) At an interior node $x_i$ ($1\le i\le N-1$), keep $t$ continuous and replace $u_{xx}(x_i,t)$ by $D_2$ from Task 3.2:
-$$\frac{du_i}{dt}(t)=\alpha\,\frac{u_{i-1}(t)-2u_i(t)+u_{i+1}(t)}{\Delta x^2},\qquad u_0(t),\,u_N(t)\text{ given (Dirichlet)}.$$
-(b) Forward Euler (Example 4.1) at $t=t_n$: $\frac{u_i^{n+1}-u_i^n}{\Delta t}=\alpha\frac{u_{i-1}^n-2u_i^n+u_{i+1}^n}{\Delta x^2}$. Multiply by $\Delta t$ and isolate the new value:
-$$u_i^{n+1}=u_i^n+\frac{\alpha\Delta t}{\Delta x^2}\left(u_{i-1}^n-2u_i^n+u_{i+1}^n\right).$$
-(c) The only combination of parameters is $r=\frac{\alpha\Delta t}{\Delta x^2}$; units $\frac{(\mathrm{m^2/s})\cdot\mathrm s}{\mathrm{m^2}}=1$. It is the dimensionless number $\alpha t/L^2$ of Task 1.2 with $t=\Delta t$ and $L=\Delta x$: it compares the time step with the time heat needs to diffuse over one grid cell.</p>
+<h3>Task 3.5 — Where does round-off take over?</h3>
+<p>We repeat Task 3.2(c), but now using much smaller values of \(h\):</p>
+\[ h=10^{-1},10^{-2},\ldots,10^{-10} \]
+<h4>Step 1: Recall the formulas</h4>
+<p>Exact derivative:</p>
+\[ f''(1)=-\sin(1)=-0.8414709848 \]
+<p>Numerical derivative:</p>
+\[ D_2f(1)=\frac{\sin(1-h)-2\sin(1)+\sin(1+h)}{h^2} \]
+<p>Absolute error:</p>
+\[ E=|D_2f(1)-f''(1)| \]
+<h4>Step 2: Calculate the numerical results</h4>
+<table>
+<tr><th>\(h\)</th><th>Numerical derivative</th><th>Absolute error</th></tr>
+<tr><td>\(10^{-1}\)</td><td>−0.840769993</td><td>\(7.010\times10^{-4}\)</td></tr>
+<tr><td>\(10^{-2}\)</td><td>−0.841463973</td><td>\(7.012\times10^{-6}\)</td></tr>
+<tr><td>\(10^{-3}\)</td><td>−0.841470915</td><td>\(7.008\times10^{-8}\)</td></tr>
+<tr><td>\(10^{-4}\)</td><td>−0.841470982</td><td>\(3.025\times10^{-9}\)</td></tr>
+<tr><td>\(10^{-5}\)</td><td>−0.841470227</td><td>\(7.580\times10^{-7}\)</td></tr>
+<tr><td>\(10^{-6}\)</td><td>−0.841549053</td><td>\(7.807\times10^{-5}\)</td></tr>
+<tr><td>\(10^{-7}\)</td><td>−0.832667268</td><td>\(8.804\times10^{-3}\)</td></tr>
+<tr><td>\(10^{-8}\)</td><td>−1.110223025</td><td>\(2.688\times10^{-1}\)</td></tr>
+<tr><td>\(10^{-9}\)</td><td>111.022302463</td><td>\(1.119\times10^2\)</td></tr>
+<tr><td>\(10^{-10}\)</td><td>0</td><td>\(8.415\times10^{-1}\)</td></tr>
+</table>
+<h4>Step 3: Plot the error on log-log axes</h4>
+<div class="box"><p><b>Truncation error versus round-off error</b><br>The smallest measured error occurs near h = 10⁻⁴. Further refinement generally makes round-off dominant.</p></div>
+<h4>Step 4: Explain what happens</h4>
+<p>There are two types of error.</p>
+<p><b>Truncation error</b></p>
+<p>From Task 3.2:</p>
+\[ E_{\text{truncation}}\approx \frac{h^2}{12}|f^{(4)}(x)| \]
+<p>Therefore:</p>
+\[ E_{\text{truncation}}\sim h^2 \]
+<p>When \(h\) decreases, truncation error decreases.</p>
+<p><b>Round-off error</b></p>
+<p>Computers store numbers with limited precision.</p>
+<p>In double precision:</p>
+\[ \varepsilon\approx10^{-16} \]
+<p>Our second derivative formula divides by \(h^2\). Therefore, rounding errors are amplified when \(h\) becomes very small.</p>
+<p>Approximately:</p>
+\[ E_{\text{round-off}}\sim\frac{\varepsilon}{h^2} \]
+<p>When \(h\) decreases, round-off error increases.</p>
+<h4>Step 5: Find the approximate optimal h</h4>
+<p>The total error behaves approximately like:</p>
+\[ E_{\text{total}}\sim h^2+\frac{\varepsilon}{h^2} \]
+<p>The best value of \(h\) occurs approximately when the two errors balance:</p>
+\[ h^2\approx\frac{\varepsilon}{h^2} \]
+<p>Multiply by \(h^2\):</p>
+\[ h^4\approx\varepsilon \]
+<p>Take the fourth root:</p>
+\[ h\approx\varepsilon^{1/4} \]
+<p>Using \(\varepsilon\approx10^{-16}\):</p>
+\[ h\approx(10^{-16})^{1/4} \]
+\[ \boxed{h\approx10^{-4}} \]
+<p>This agrees with our numerical experiment.</p>
+<div class="box"><p><b>Explore the two types of error</b><br>Grid spacing h<br>1e-4<br>10⁻¹⁰<br>10⁻⁴<br>10⁻¹<br>Truncation error model\(h^2=1e-8\)<br>Round-off error model\(\frac{\varepsilon}{h^2}=1e-8\)<br>The two error models are balanced.<br>This simplified model illustrates the scaling of the errors, not their exact measured values.</p></div>
+<h4>Relation to our project</h4>
+<p>On a unit square:</p>
+\[ h=\frac1N \]
+<table>
+<tr><th>Grid intervals \(N\)</th><th>Grid spacing \(h\)</th></tr>
+<tr><td>16</td><td>0.0625</td></tr>
+<tr><td>32</td><td>0.03125</td></tr>
+<tr><td>64</td><td>0.015625</td></tr>
+<tr><td>128</td><td>0.0078125</td></tr>
+<tr><td>256</td><td>0.00390625</td></tr>
+</table>
+<p>These grid spacings are much larger than \(10^{-4}\).</p>
+<p><b>Conclusion:</b> For the convergence grids used in our project, we are far from the round-off-dominated regime identified in this derivative experiment.</p>
+<p>Making \(h\) smaller generally improves accuracy in this range, but making it extremely small does not always improve accuracy.</p>
+<p>The exact round-off results can vary between computers and calculation methods.</p>
 
-<h3>Task 5.2 (2D update rule)</h3>
-<p>(a) Semi-discretize with $\nabla_h^2$ of Task 3.4: $\frac{du_{i,j}}{dt}=\alpha\left[\frac{u_{i+1,j}-2u_{i,j}+u_{i-1,j}}{\Delta x^2}+\frac{u_{i,j+1}-2u_{i,j}+u_{i,j-1}}{\Delta y^2}\right]$. Forward Euler: $\frac{u_{i,j}^{n+1}-u_{i,j}^n}{\Delta t}=\alpha\nabla_h^2u_{i,j}^n$, then multiply by $\Delta t$:
-$$u_{i,j}^{n+1}=u_{i,j}^n+r_x(u_{i+1,j}^n-2u_{i,j}^n+u_{i-1,j}^n)+r_y(u_{i,j+1}^n-2u_{i,j}^n+u_{i,j-1}^n),\quad r_x=\frac{\alpha\Delta t}{\Delta x^2},\ r_y=\frac{\alpha\Delta t}{\Delta y^2}.$$
-(b) With $\Delta x=\Delta y=h$: $r_x=r_y=r=\alpha\Delta t/h^2$, and the two brackets combine ($-2u-2u=-4u$):
-$$\boxed{u_{i,j}^{n+1}=u_{i,j}^n+r\left(u_{i+1,j}^n+u_{i-1,j}^n+u_{i,j+1}^n+u_{i,j-1}^n-4u_{i,j}^n\right)}$$
-(c) Space-time stencil: the 5 values $(i,j),(i\pm1,j),(i,j\pm1)$ at level $n$ give $(i,j)$ at level $n+1$ (a “plus” at level $n$ under a single point at level $n+1$).<br>
-(d) As implemented ($u+r\,(\Sigma-4u)$): 3 additions for the neighbour sum, 1 multiplication ($4u$), 1 subtraction, 1 multiplication by $r$, 1 addition = <b>7 flops</b> (6 if written $(1-4r)u+r\Sigma$). Reads: 5 values, writes: 1. With caching of neighbouring rows, only ~1 new value is read from main memory per update (8 B read + 8 B write).</p>
+<h2>Chapter 4 — Time discretization</h2>
 
-<h3>Task 5.3 (Interpretation)</h3>
-<p>$u_{i,j}^{n+1}=(1-4r)\,u_{i,j}^n+r\,(u_{i+1,j}^n+u_{i-1,j}^n+u_{i,j+1}^n+u_{i,j-1}^n)$, so $w_0=1-4r$, neighbour weights $r$.<br>
-(a) Expanding: $u+r(\Sigma-4u)=(1-4r)u+r\Sigma$. Sum of weights: $w_0+4\cdot r=(1-4r)+4r=1$. For a uniform plate $u^n\equiv c$: $u^{n+1}=(1-4r)c+4rc=c$, so it stays exactly uniform (no spurious heating or cooling) — consistent with $\nabla^2c=0$.<br>
-(b) With $\bar u=\Sigma/4$ (average of the 4 neighbours): $u^{n+1}=u^n+r(4\bar u-4u^n)=u^n+4r(\bar u-u^n)$: each node moves a fraction $4r$ of the way towards the average of its 4 neighbours — it warms if its surroundings are warmer, cools if colder (Section 1.4).</p>
+<h3>Task 4.1 — Experiments with Forward Euler</h3>
+<p>We are given:</p>
+\[ u'=-\lambda u \]
+\[ u(0)=1,\qquad\lambda=50,\qquad t\in[0,1] \]
+<h4>Find the exact solution first</h4>
+\[ \frac{du}{dt}=-50u \]
+<p>Separate the variables:</p>
+\[ \frac{du}{u}=-50\,dt \]
+<p>Integrate:</p>
+\[ \ln|u|=-50t+C \]
+<p>Therefore:</p>
+\[ u(t)=Ae^{-50t} \]
+<p>Using the initial condition:</p>
+\[ u(0)=Ae^0=1 \]
+\[ A=1 \]
+<p>The exact solution is:</p>
+\[ \boxed{u(t)=e^{-50t}} \]
+<p>At \(t=1\):</p>
+\[ \boxed{u(1)=e^{-50}=1.92875\times10^{-22}} \]
+<h4>(a) Implement Forward Euler</h4>
+<p>The general formula is:</p>
+\[ u^{n+1}=u^n+\Delta t\,f(t_n,u^n) \]
+<p>Since:</p>
+\[ f(t_n,u^n)=-50u^n \]
+<p>Substitute:</p>
+\[ u^{n+1}=u^n-50\Delta t\,u^n \]
+<p>Factor:</p>
+\[ \boxed{u^{n+1}=(1-50\Delta t)u^n} \]
+<p>The amplification factor is:</p>
+\[ \boxed{g=1-50\Delta t} \]
+<p>Starting from \(u^0=1\):</p>
+\[ u^1=gu^0=g \]
+\[ u^2=gu^1=g^2 \]
+<p>After \(n\) steps:</p>
+\[ \boxed{u^n=g^n=(1-50\Delta t)^n} \]
+<p>To reach the final time:</p>
+\[ \boxed{n=\frac{T}{\Delta t}=\frac1{\Delta t}} \]
+<h4>(b) Find experimentally the largest stable time step</h4>
+<p><b>First: theoretical stability</b></p>
+<p>The method is stable when:</p>
+\[ |g|\leq1 \]
+<p>Substitute \(g\):</p>
+\[ |1-50\Delta t|\leq1 \]
+<p>Remove the absolute value:</p>
+\[ -1\leq1-50\Delta t\leq1 \]
+<p>Subtract 1:</p>
+\[ -2\leq-50\Delta t\leq0 \]
+<p>Divide by \(-50\), reversing the inequalities:</p>
+\[ 0\leq\Delta t\leq\frac2{50} \]
+<p>Therefore:</p>
+\[ \boxed{\Delta t_{\max}=0.04} \]
+<p><b>Second: experimental stability</b></p>
+<p>We choose values below, at and above \(0.04\).</p>
+<p>For every row, calculate:</p>
+\[ \Delta t=\frac1n \]
+\[ g=1-50\Delta t \]
+\[ u(1)=g^n \]
+<p>Example for \(n=30\):</p>
+\[ \Delta t=\frac1{30}=0.03333 \]
+\[ g=1-50\left(\frac1{30}\right)=-\frac23 \]
+\[ u(1)=\left(-\frac23\right)^{30} \]
+\[ u(1)=5.2151\times10^{-6} \]
+<p>Since:</p>
+\[ |g|=0.6667<1 \]
+<p>The solution is stable.</p>
+<p><b>Complete table</b></p>
+<table>
+<tr><th>Steps \(n\)</th><th>\(\Delta t\)</th><th>\(g\)</th><th>\(u(1)\)</th><th>Behaviour</th></tr>
+<tr><td>50</td><td>0.02</td><td>0</td><td>0</td><td>Stable</td></tr>
+<tr><td>30</td><td>0.03333</td><td>−0.6667</td><td>\(5.2151\times10^{-6}\)</td><td>Stable</td></tr>
+<tr><td>26</td><td>0.03846</td><td>−0.9231</td><td>0.12479</td><td>Stable</td></tr>
+<tr><td>25</td><td>0.04</td><td>−1</td><td>−1</td><td>Marginally stable</td></tr>
+<tr><td>24</td><td>0.04167</td><td>−1.0833</td><td>6.82795</td><td>Unstable</td></tr>
+<tr><td>20</td><td>0.05</td><td>−1.5</td><td>3325.26</td><td>Unstable</td></tr>
+</table>
+<p>Remember:</p>
+<table>
+<tr><th>Condition</th><th>Meaning</th></tr>
+<tr><td>\(|g|<1\)</td><td>Solution decays</td></tr>
+<tr><td>\(|g|=1\)</td><td>Solution remains bounded but does not decay</td></tr>
+<tr><td>\(|g|>1\)</td><td>Solution grows in magnitude</td></tr>
+</table>
+<p>At \(\Delta t=0.04\):</p>
+\[ g=-1 \]
+<p>The solution becomes:</p>
+\[ 1,-1,1,-1,\ldots \]
+<p>It is marginally stable.</p>
+<p>At \(\Delta t=0.05\):</p>
+\[ g=-1.5 \]
+<p>The solution becomes:</p>
+\[ 1,-1.5,2.25,-3.375,\ldots \]
+<p>It is unstable.</p>
+<p><b>Conclusion:</b> The numerical experiment agrees with the theory:</p>
+\[ \boxed{\Delta t_{\max}=0.04} \]
+<h4>(c) Measure the error and confirm first-order convergence</h4>
+<p>Now our objective is accuracy, not stability.</p>
+<p>We choose small stable time steps and halve them successively.</p>
+<p>The exact solution is always:</p>
+\[ u_{\text{exact}}(1)=1.92875\times10^{-22} \]
+<p>The numerical solution is:</p>
+\[ u_{\text{numerical}}(1)=(1-50\Delta t)^{1/\Delta t} \]
+<p>The absolute error is:</p>
+\[ \boxed{E=|u_{\text{numerical}}(1)-u_{\text{exact}}(1)|} \]
+<p><b>Example for \(\Delta t=0.001\)</b></p>
+<p>Number of steps:</p>
+\[ n=\frac1{0.001}=1000 \]
+<p>Amplification factor:</p>
+\[ g=1-50(0.001)=0.95 \]
+<p>Numerical solution:</p>
+\[ u_{\text{numerical}}(1)=0.95^{1000} \]
+\[ u_{\text{numerical}}(1)=5.29182\times10^{-23} \]
+<p>Error:</p>
+\[ E=|5.29182\times10^{-23}-1.92875\times10^{-22}| \]
+\[ \boxed{E=1.39957\times10^{-22}} \]
+<p><b>Repeat for smaller time steps</b></p>
+<table>
+<tr><th>\(\Delta t\)</th><th>Steps \(n\)</th><th>Absolute error</th><th>Error ratio</th></tr>
+<tr><td>0.001</td><td>1000</td><td>\(1.39957\times10^{-22}\)</td><td>—</td></tr>
+<tr><td>0.0005</td><td>2000</td><td>\(9.07266\times10^{-23}\)</td><td>1.54</td></tr>
+<tr><td>0.00025</td><td>4000</td><td>\(5.21351\times10^{-23}\)</td><td>1.74</td></tr>
+<tr><td>0.000125</td><td>8000</td><td>\(2.80081\times10^{-23}\)</td><td>1.86</td></tr>
+<tr><td>0.0000625</td><td>16000</td><td>\(1.45239\times10^{-23}\)</td><td>1.93</td></tr>
+<tr><td>0.00003125</td><td>32000</td><td>\(7.39648\times10^{-24}\)</td><td>1.96</td></tr>
+<tr><td>0.000015625</td><td>64000</td><td>\(3.73247\times10^{-24}\)</td><td>1.98</td></tr>
+</table>
+<p><b>Why are the steps different from part (b)?</b></p>
+<p>Because in part (b), we tested stability around \(0.04\). Here, we want to measure the convergence order, so we halve \(\Delta t\) and double the number of steps.</p>
+<p>The error ratio is:</p>
+\[ \text{Ratio}=\frac{E_{\text{old}}}{E_{\text{new}}} \]
+<p>The convergence order is:</p>
+\[ p=\frac{\ln(E_{\text{old}}/E_{\text{new}})}{\ln(2)} \]
+<p>Using the last two errors:</p>
+\[ p=\frac{\ln(7.39648/3.73247)}{\ln(2)} \]
+\[ \boxed{p\approx0.987\approx1} \]
+<div class="box"><p><b>First-order convergence of Forward Euler</b><br>Numerical error<br>Reference slope = 1</p></div>
+<p><b>Conclusion:</b> When we halve the time step, the error is approximately divided by 2.</p>
+<p>Therefore, Forward Euler is first-order accurate:</p>
+\[ \boxed{E_{\text{global}}=O(\Delta t)} \]
+<p>We use very small time steps because the exact solution at \(t=1\) is extremely small, and we need sufficiently small steps to observe the first-order convergence regime.</p>
+<h4>(d) Implement Backward Euler and repeat (b)</h4>
+<p>The general formula is:</p>
+\[ u^{n+1}=u^n+\Delta t\,f(t_{n+1},u^{n+1}) \]
+<p>Unlike Forward Euler, Backward Euler uses the slope at the new time.</p>
+<p>Substitute:</p>
+\[ u^{n+1}=u^n-50\Delta t\,u^{n+1} \]
+<p>Move the unknown terms to the left:</p>
+\[ u^{n+1}+50\Delta t\,u^{n+1}=u^n \]
+<p>Factor:</p>
+\[ (1+50\Delta t)u^{n+1}=u^n \]
+<p>Therefore:</p>
+\[ \boxed{u^{n+1}=\frac{u^n}{1+50\Delta t}} \]
+<p>The amplification factor is:</p>
+\[ \boxed{g=\frac1{1+50\Delta t}} \]
+<p>After \(n\) steps:</p>
+\[ \boxed{u(1)=\left(\frac1{1+50\Delta t}\right)^n} \]
+<p><b>Example for \(\Delta t=0.05\)</b></p>
+\[ n=\frac1{0.05}=20 \]
+\[ g=\frac1{1+50(0.05)} \]
+\[ g=\frac1{3.5}=0.285714 \]
+<p>Calculate the final solution:</p>
+\[ u(1)=\left(\frac1{3.5}\right)^{20} \]
+\[ \boxed{u(1)=1.31413\times10^{-11}} \]
+<p>Since:</p>
+\[ |g|=0.285714<1 \]
+<p>The method is stable, even though this same time step was unstable for Forward Euler.</p>
+<p><b>Complete the table</b></p>
+<table>
+<tr><th>\(n\)</th><th>\(\Delta t\)</th><th>\(g\)</th><th>\(u(1)\)</th><th>Behaviour</th></tr>
+<tr><td>50</td><td>0.02</td><td>0.5</td><td>\(8.882\times10^{-16}\)</td><td>Stable</td></tr>
+<tr><td>25</td><td>0.04</td><td>0.3333</td><td>\(1.180\times10^{-12}\)</td><td>Stable</td></tr>
+<tr><td>20</td><td>0.05</td><td>0.2857</td><td>\(1.314\times10^{-11}\)</td><td>Stable</td></tr>
+<tr><td>10</td><td>0.1</td><td>0.1667</td><td>\(1.654\times10^{-8}\)</td><td>Stable</td></tr>
+<tr><td>2</td><td>0.5</td><td>0.0385</td><td>0.001479</td><td>Stable</td></tr>
+<tr><td>1</td><td>1</td><td>0.0196</td><td>0.019608</td><td>Stable</td></tr>
+</table>
+<p><b>What do we observe?</b></p>
+<p>For every positive \(\Delta t\):</p>
+\[ 0<\frac1{1+50\Delta t}<1 \]
+<p>Therefore:</p>
+\[ |g|<1 \]
+<p>Backward Euler is unconditionally stable for this equation.</p>
+<p>There is no stability restriction on the time step.</p>
+<p>However, unconditional stability does not mean unconditional accuracy.</p>
+<div class="box"><p><b>Interactive comparison</b><br>Choose a time step<br>0.02<br>0.04<br>0.05<br>0.1<br>Forward Euler<br>Backward Euler<br>Exact<br>Forward Euler<br>\(g=-1.5\)<br>Unstable<br>Final solution<br>3.3253e+3<br>Backward Euler<br>\(g=0.28571\)<br>Stable<br>Final solution<br>1.3141e-11</p></div>
+<h4>Python implementation for Task 4.1</h4>
+<pre>import mathlam = 50T = 1exact = math.exp(-lam * T)# Forward Eulerdef forward_euler(n):    dt = T / n    u = 1.0    for i in range(n):        u = u - lam * dt * u    return u# Backward Eulerdef backward_euler(n):    dt = T / n    u = 1.0    for i in range(n):        u = u / (1 + lam * dt)    return u# Part (b): Stability of Forward Eulerfor n in [50, 30, 26, 25, 24, 20]:    dt = T / n    g = 1 - lam * dt    print(n, dt, g, forward_euler(n))# Part (c): Convergenceprevious_error = Nonefor n in [1000, 2000, 4000, 8000,</pre>
 
-<h3>Task 5.4 (Insulated edges)</h3>
-<p>(a) Left edge $x=0$ insulated: nodes $(0,j)$, $1\le j\le N-1$, become unknowns. Ghost nodes $(-1,j)$; from the central difference $\frac{u_{1,j}-u_{-1,j}}{2\Delta x}=0$: $u_{-1,j}=u_{1,j}$, refreshed every step before the update; then the normal update is applied at $(0,j)$.<br>
-(b) Insulated meets Dirichlet: the corner has a prescribed value (Dirichlet wins), it is not updated. Two insulated edges: the corner is an unknown; use ghosts in both directions, $u_{-1,0}=u_{1,0}$ and $u_{0,-1}=u_{0,1}$ (mirror in $x$ and $y$).<br>
-(c) $u_x(0,t)=h(t)$. Central difference at $x_0$: $\frac{u_1^n-u_{-1}^n}{2\Delta x}=h(t^n)$. Multiply by $2\Delta x$: $u_1^n-u_{-1}^n=2\Delta x\,h(t^n)$, so $u_{-1}^n=u_1^n-2\Delta x\,h(t^n)$. The update at $x_0$ then reads $u_0^{n+1}=u_0^n+r\left(u_{-1}^n-2u_0^n+u_1^n\right)=u_0^n+r\left(2u_1^n-2u_0^n-2\Delta x\,h(t^n)\right)$. For $h=0$ this reduces to Example 5.2.</p>
+<h2>Final revision — Important formulas from all 10 tasks</h2>
+<h3>1. Formulas to memorize</h3>
+<table>
+<tr><th>Task</th><th>Important result</th></tr>
+<tr><td>1.1 — Mean value</td><td>\(\bar u=u+\frac{r^2}{4}\nabla^2u+O(r^4)\)</td></tr>
+<tr><td>1.2 — Diffusion time</td><td>\(\tau=\frac{L^2}{\alpha}\)</td></tr>
+<tr><td>1.2 — Dimensionless time</td><td>\(\hat t=\frac{\alpha t}{L^2}\)</td></tr>
+<tr><td>1.3 — Case V</td><td>\(u=\sin(\pi x)\sin(\pi y)e^{-2\pi^2t}\)</td></tr>
+<tr><td>2.1 — Taylor</td><td>\(f(x+h)=\sum_{k=0}^4\frac{h^k}{k!}f^{(k)}(x)+O(h^5)\)</td></tr>
+<tr><td>3.1 — Backward difference</td><td>\(D^-f=\frac{f(x)-f(x-h)}h\)</td></tr>
+<tr><td>3.2 — Second derivative</td><td>\(D_2f=\frac{f(x-h)-2f(x)+f(x+h)}{h^2}\)</td></tr>
+<tr><td>3.3 — Coefficients</td><td>\(1-2+1=0\)</td></tr>
+<tr><td>3.4 — Laplacian</td><td>\(\nabla_h^2u=\frac{W+E+S+N-4C}{h^2}\)</td></tr>
+<tr><td>3.5 — Optimal spacing</td><td>\(h\sim\varepsilon^{1/4}\approx10^{-4}\)</td></tr>
+<tr><td>4.1 — Forward Euler</td><td>\(g=1-\lambda\Delta t\)</td></tr>
+<tr><td>4.1 — Backward Euler</td><td>\(g=\frac1{1+\lambda\Delta t}\)</td></tr>
+<tr><td>4.1 — FE stability</td><td>\(\Delta t\leq\frac2\lambda\)</td></tr>
+</table>
+<h3>2. Orders of accuracy</h3>
+<table>
+<tr><th>Method</th><th>Truncation or global error</th><th>Order</th><th>Error when halving step</th></tr>
+<tr><td>Forward difference</td><td>\(O(h)\)</td><td>1</td><td>Divided by 2</td></tr>
+<tr><td>Backward difference</td><td>\(O(h)\)</td><td>1</td><td>Divided by 2</td></tr>
+<tr><td>Central first difference</td><td>\(O(h^2)\)</td><td>2</td><td>Divided by 4</td></tr>
+<tr><td>Central second difference</td><td>\(O(h^2)\)</td><td>2</td><td>Divided by 4</td></tr>
+<tr><td>Discrete Laplacian</td><td>\(O(h^2)\)</td><td>2</td><td>Divided by 4</td></tr>
+<tr><td>Forward Euler (global)</td><td>\(O(\Delta t)\)</td><td>1</td><td>Divided by 2</td></tr>
+<tr><td>Backward Euler (global)</td><td>\(O(\Delta t)\)</td><td>1</td><td>Divided by 2</td></tr>
+<tr><td>Crank–Nicolson (global)</td><td>\(O(\Delta t^2)\)</td><td>2</td><td>Divided by 4</td></tr>
+</table>
+<p>These error ratios apply approximately when the leading truncation error dominates.</p>
+<h3>3. How all the chapters connect to our project</h3>
+<div class="box"><p><b>Chapter 1 — Physical model</b><br>\(u_t=\alpha(u_{xx}+u_{yy})\)Understand how heat diffuses.</p>
+<p><b>Chapter 2 — Taylor expansions</b><br>Derive approximations of derivatives.</p>
+<p><b>Chapter 3 — Spatial discretization</b><br>\(\nabla_h^2u=\frac{W+E+S+N-4C}{h^2}\)Second-order accuracy in space.</p>
+<p><b>Chapter 4 — Time discretization</b><br>\(u^{n+1}=u^n+\Delta t\,f(t_n,u^n)\)First-order accuracy in time.</p>
+<p><b>Our FTCS heat diffusion solver</b><br>\(u^{n+1}=C+r(W+E+S+N-4C)\)\(r=\frac{\alpha\Delta t}{h^2}\)\(E=O(\Delta t)+O(h^2)\)</p>
+<p><b>MPI parallelization</b><br>Divide the grid between processes, exchange neighbouring values and update the local temperatures.</p></div>
+<h3>4. Most important distinctions for the exam</h3>
+<table>
+<tr><th>Concept</th><th>Meaning</th></tr>
+<tr><td>Accuracy</td><td>How close the numerical solution is to the exact solution</td></tr>
+<tr><td>Stability</td><td>Whether errors or perturbations grow uncontrollably</td></tr>
+<tr><td>Convergence</td><td>Whether the numerical solution approaches the exact solution as the step size decreases</td></tr>
+<tr><td>Truncation error</td><td>Error caused by approximating derivatives or time evolution</td></tr>
+<tr><td>Round-off error</td><td>Error caused by limited computer precision</td></tr>
+<tr><td>Explicit method</td><td>New values are calculated directly from known values</td></tr>
+<tr><td>Implicit method</td><td>New values require solving an equation or system</td></tr>
+<tr><td>Stiffness</td><td>Fast-decaying modes impose severe stability restrictions on explicit methods</td></tr>
+<tr><td>Stencil</td><td>Pattern of grid points used in a finite-difference formula</td></tr>
+<tr><td>Amplification factor</td><td>Factor multiplying a numerical mode or solution at each time step</td></tr>
+</table>
+<p><b>The most important conclusion for our project:</b> We use a second-order central difference in space and a first-order Forward Euler method in time. The explicit formulation makes MPI parallelization easier because each process only needs neighbouring values. The disadvantage is the stability restriction:</p>
+\[ \boxed{r=\frac{\alpha\Delta t}{h^2}\leq\frac14} \]
+<h3>Notes on these solutions</h3>
+<p>All 10 tasks have been addressed. I verified the numerical tables using Python calculations. The selected values of \(h\) and \(\Delta t\) are experimental choices rather than additional requirements from the exercises. The copper and steel diffusivities are representative values, and the Taylor derivations assume sufficiently smooth functions.</p>
 
-<h3>Task 5.5 (Accuracy)</h3>
-<p><b>Step 1 — scheme in PDE form.</b> Dividing the update of Task 5.2(a) by $\Delta t$:
-$$\frac{u_{i,j}^{n+1}-u_{i,j}^n}{\Delta t}-\alpha\left[\frac{u_{i+1,j}^n-2u_{i,j}^n+u_{i-1,j}^n}{\Delta x^2}+\frac{u_{i,j+1}^n-2u_{i,j}^n+u_{i,j-1}^n}{\Delta y^2}\right]=0.$$
-<b>Step 2 — time part.</b> Substitute the exact solution $u(x_i,y_j,t)$. Taylor in $t$ with remainder: $u(t_n+\Delta t)=u(t_n)+\Delta t\,u_t+\frac{\Delta t^2}{2}u_{tt}(\eta)$, $\eta\in(t_n,t_{n+1})$. Hence
-$$\frac{u(t_{n+1})-u(t_n)}{\Delta t}=u_t+\frac{\Delta t}{2}u_{tt}(\eta)\qquad(\text{Example 3.3 in the variable }t).$$
-<b>Step 3 — space part.</b> By Task 3.4(c), with remainders at points $\xi_x,\xi_y$ near the node:
-$$\nabla_h^2u=u_{xx}+u_{yy}+\frac{\Delta x^2}{12}u_{xxxx}(\xi_x)+\frac{\Delta y^2}{12}u_{yyyy}(\xi_y).$$
-<b>Step 4 — subtract.</b>
-$$\tau_{i,j}^n=\left(u_t+\frac{\Delta t}{2}u_{tt}\right)-\alpha\left(u_{xx}+u_{yy}+\frac{\Delta x^2}{12}u_{xxxx}+\frac{\Delta y^2}{12}u_{yyyy}\right).$$
-Since $u$ solves the PDE, $u_t-\alpha(u_{xx}+u_{yy})=0$ and those terms cancel, leaving
-$$\tau_{i,j}^n=\frac{\Delta t}{2}u_{tt}(\eta)-\frac{\alpha\Delta x^2}{12}u_{xxxx}(\xi_x)-\frac{\alpha\Delta y^2}{12}u_{yyyy}(\xi_y).$$
-<b>Step 5 — order.</b> For a smooth solution the derivatives are bounded, so $|\tau|\le C_1\Delta t+C_2\Delta x^2+C_3\Delta y^2$, i.e. $\tau=O(\Delta t^{\,1})+O(\Delta x^2)+O(\Delta y^2)$: $\boxed{p=1,\ q=2}$. Every term tends to $0$ when $\Delta t,\Delta x,\Delta y\to0$, so the scheme is <b>consistent</b>.</p>
-
-<h2>Chapter 6 — Stability and convergence</h2>
-<h3>Task 6.1 (Upwind)</h3>
-<p>$G=1-\nu+\nu e^{-i\theta}=(1-\nu+\nu\cos\theta)-i\,\nu\sin\theta$ (using $e^{-i\theta}=\cos\theta-i\sin\theta$). With $|G|^2=G\bar G=(\mathrm{Re}\,G)^2+(\mathrm{Im}\,G)^2$:
-$$\begin{aligned}
-|G|^2&=(1-\nu+\nu\cos\theta)^2+\nu^2\sin^2\theta\\
-&=(1-\nu)^2+2\nu(1-\nu)\cos\theta+\nu^2\cos^2\theta+\nu^2\sin^2\theta\\
-&=(1-\nu)^2+2\nu(1-\nu)\cos\theta+\nu^2\qquad(\cos^2+\sin^2=1)\\
-&=1-2\nu+2\nu^2+2\nu(1-\nu)\cos\theta=1-2\nu(1-\nu)+2\nu(1-\nu)\cos\theta\\
-&=1-2\nu(1-\nu)(1-\cos\theta)=1-4\nu(1-\nu)\sin^2(\theta/2)\qquad(1-\cos\theta=2\sin^2(\theta/2)).
-\end{aligned}$$</p>
-
-<h3>Task 6.2 (Von Neumann, 1D)</h3>
-<p>(a) Substitute $u_j^n=G^ne^{ij\theta}$ into $u_j^{n+1}=u_j^n+r(u_{j-1}^n-2u_j^n+u_{j+1}^n)$:
-$$G^{n+1}e^{ij\theta}=G^ne^{ij\theta}+r\left(G^ne^{i(j-1)\theta}-2G^ne^{ij\theta}+G^ne^{i(j+1)\theta}\right).$$
-Divide by $G^ne^{ij\theta}$: $G=1+r\left(e^{-i\theta}-2+e^{i\theta}\right)$. By identity (2.1), $e^{i\theta}-2+e^{-i\theta}=-4\sin^2(\theta/2)$, so
-$$G(\theta)=1-4r\sin^2(\theta/2),$$
-which is real (no imaginary part remains).<br>
-(b) $0\le\sin^2(\theta/2)\le1$, so $1-4r\le G\le1$. $G$ is largest in absolute value when it is most negative, i.e. $\sin^2(\theta/2)=1$ ⇒ $\theta=\pm\pi$, $G=1-4r$. The mode $e^{ij\pi}=(-1)^j$ is the sawtooth $+1,-1,+1,-1$ alternating from node to node.<br>
-(c) $G\le1$ always holds. Stability needs $G\ge-1$ for all $\theta$, i.e. at $\theta=\pi$: $1-4r\ge-1\iff4r\le2\iff r\le\frac12$. With $r=\alpha\Delta t/\Delta x^2$: $\boxed{\Delta t\le\frac{\Delta x^2}{2\alpha}}$.</p>
-
-<h3>Task 6.3 (Von Neumann, 2D)</h3>
-<p>(a) Substitute $u_{j,k}^n=G^ne^{i(j\theta+k\varphi)}$ into the update of Task 5.2(a). Shifts become factors: $u_{j\pm1,k}^n=e^{\pm i\theta}u_{j,k}^n$, $u_{j,k\pm1}^n=e^{\pm i\varphi}u_{j,k}^n$, $u_{j,k}^{n+1}=G\,u_{j,k}^n$. Dividing by $u_{j,k}^n$:
-$$G=1+r_x\left(e^{i\theta}-2+e^{-i\theta}\right)+r_y\left(e^{i\varphi}-2+e^{-i\varphi}\right)=1-4r_x\sin^2\frac\theta2-4r_y\sin^2\frac\varphi2\quad\text{(identity (2.1) twice)}.$$
-(b) $G$ is real with $G\le1$. It is smallest when both $\sin^2$ equal 1, i.e. $\theta=\varphi=\pi$: the checkerboard $(-1)^{j+k}$, with $G_{\min}=1-4r_x-4r_y$. Stability: $G_{\min}\ge-1\iff4(r_x+r_y)\le2\iff r_x+r_y\le\frac12$, i.e.
-$$\alpha\Delta t\left(\frac1{\Delta x^2}+\frac1{\Delta y^2}\right)\le\frac12\iff\Delta t\le\frac{1}{2\alpha\left(\frac1{\Delta x^2}+\frac1{\Delta y^2}\right)}.$$
-(c) $\Delta x=\Delta y=h$: $r_x=r_y=r$, so $2r\le\frac12$: $\boxed{r=\frac{\alpha\Delta t}{h^2}\le\frac14}$, i.e. $\Delta t\le\frac{h^2}{4\alpha}$ (our program refuses any larger $r$).<br>
-(d) 1D: $r\le\frac12$; 2D: $r\le\frac14$ — half as large, because the checkerboard mode is damped by both directions at once ($G_{\min}=1-4r$ in 1D, $1-8r$ in 2D). In 3D a third term $-4r\sin^2(\psi/2)$ appears, $G_{\min}=1-12r\ge-1$ ⇒ $r\le\frac16$ (in $d$ dimensions $r\le\frac1{2d}$).</p>
-
-<h3>Task 6.4 (Positivity)</h3>
-<p>From Task 5.3: $u_{i,j}^{n+1}=(1-4r)u_{i,j}^n+r\,u_{i+1,j}^n+r\,u_{i-1,j}^n+r\,u_{i,j+1}^n+r\,u_{i,j-1}^n$. The four neighbour weights equal $r=\alpha\Delta t/h^2>0$, always non-negative. The centre weight is non-negative iff $1-4r\ge0\iff r\le\frac14\iff\Delta t\le\frac{h^2}{4\alpha}$. Neighbour weights $r>0$; $w_0=1-4r\ge0$ ⇔ $r\le\frac14$ — identical to the von Neumann bound. If violated, $w_0<0$: a node hotter than its neighbours overshoots and becomes colder than them (and vice versa), creating new extremes that flip sign every step and grow — the checkerboard instability; the maximum principle is violated (non-physical temperatures &lt;0 or &gt;1).</p>
-
-<h3>Task 6.5 (optional) — not attempted.</h3>
-
-<h3>Task 6.6 (Counting the work)</h3>
-<p>(a) Nodes: $(N+1)\times(N+1)=(N+1)^2\approx N^2$, of which $(N-1)^2\approx N^2$ are updated. Largest stable step (Task 6.3, $\alpha=1$): $\Delta t=\frac{h^2}{4}=\frac1{4N^2}$. Number of steps to $T=0.1$: $\frac{T}{\Delta t}=0.1\cdot4N^2=0.4N^2$.<br>
-(b) Total flops $=(\text{flops per update})\times(\text{updates per step})\times(\text{steps})\approx7\times N^2\times0.4N^2=2.8N^4$.<br>
-(c) $N\to2N$: $2.8(2N)^4=16\cdot2.8N^4$, so the run time grows by a factor of $2^4=16$ (×4 from the nodes, ×4 from the steps).<br>
-(d) At $10^9$ flop/s:
-$N=1000$: $2.8\times(10^3)^4=2.8\times10^{12}$ flops ⇒ $2.8\times10^{12}/10^9=2800$ s ≈ 47 min.
-$N=4000$: $2.8\times(4\times10^3)^4=2.8\times256\times10^{12}=7.17\times10^{14}$ flops ⇒ $7.17\times10^5$ s ≈ 199 h ≈ 8.3 days (= 256 × the $N=1000$ time).</p>
-
-<h3>Task 6.7 (Breaking it on purpose)</h3>
-<p>Case 1, $N=64$, $r=0.2625=1.05\times\frac14$ (<code>scripts/unstable.sh</code>):</p>
-<img src="../results/unstable_150.png" class="small">
-<p>After 50 steps the field still looks normal (max 1); after 150 steps a checkerboard pattern with amplitude ≈5 appears, starting near the four corners (where the initial data is least smooth: two hot edges meet a cold interior, so the high-frequency content is largest); after 300 steps values reach $\pm1.9\times10^6$. The pattern is exactly the worst mode $(-1)^{j+k}$ of Task 6.3, with $G=1-8r=-1.1$: it flips sign every step and grows by 10% per step ($1.1^{150}\approx1.6\times10^6$ — consistent with the growth observed between steps 150 and 300). With $r=0.25$ the same run is smooth (<code>results/stable_300.png</code>).</p>
-
-<h2>Chapter 7 — Verification</h2>
-<h3>Task 7.1 (Predicting the order)</h3>
-<p>From Task 5.5 with $\Delta x=\Delta y=h$: $\tau=C_1\Delta t+C_2h^2$. Keeping $r$ fixed means $\Delta t=\frac{r}{\alpha}h^2$, so $\tau=C_1\frac r\alpha h^2+C_2h^2=\left(C_1\frac r\alpha+C_2\right)h^2=O(h^2)$. Since the scheme is stable for $r\le\frac14$, Lax's theorem says the global error behaves like the truncation error: <b>second order in $h$</b> — halving $h$ should divide the error by $2^2=4$, i.e. $p_{\text{obs}}\to2$.</p>
-
-<h3>Task 7.2 (Convergence study)</h3>
-<p>Test V, $T=0.05$, $r=0.2$ (makes $T/\Delta t=0.05N^2/0.2$ an integer for every $N$):</p>
-<table><tr><th>N</th><th>h</th><th>steps</th><th>‖e‖∞</th><th>‖e‖₂,ₕ</th><th>p_obs (∞)</th><th>p_obs (2,h)</th></tr>
-<tr><td>16</td><td>0.0625</td><td>64</td><td>1.6634e-3</td><td>8.3169e-4</td><td>—</td><td>—</td></tr>
-<tr><td>32</td><td>0.03125</td><td>256</td><td>4.1418e-4</td><td>2.0709e-4</td><td>2.006</td><td>2.006</td></tr>
-<tr><td>64</td><td>0.015625</td><td>1024</td><td>1.0344e-4</td><td>5.1721e-5</td><td>2.001</td><td>2.001</td></tr>
-<tr><td>128</td><td>0.0078125</td><td>4096</td><td>2.5854e-5</td><td>1.2927e-5</td><td>2.000</td><td>2.000</td></tr>
-<tr><td>256</td><td>0.00390625</td><td>16384</td><td>6.4631e-6</td><td>3.2316e-6</td><td>2.000</td><td>2.000</td></tr></table>
-<img class="small" src="../results/convergence.png">
-<p>Example of the computation of $p_{\text{obs}}$ (Section 7.3), from $N=16$ to $N=32$ in the $\|\cdot\|_{2,h}$ norm: $p_{\text{obs}}=\log_2\frac{8.3169\times10^{-4}}{2.0709\times10^{-4}}=\log_2(4.016)=2.006$; from $N=128$ to $256$: $\log_2\frac{1.2927\times10^{-5}}{3.2316\times10^{-6}}=\log_2(4.000)=2.000$. The number of steps is $T/\Delta t=0.05/(0.2h^2)=0.25N^2$, e.g. $0.25\cdot16^2=64$.</p>
-<p>(c) Observed order → 2.000 in both norms, in agreement with Task 7.1. (For this mode $\|e\|_\infty\approx2\|e\|_{2,h}$, as expected for a $\sin\cdot\sin$ shape: $\max=1$ vs. $L^2$ norm $=1/2$.)</p>
-
-<h2>Chapter 8 — From scheme to program</h2>
-<h3>Task 8.1 (Why not update in place?)</h3>
-<p>(a) Sweeping row by row ($i$ fastest, $j$ increasing), the west neighbour $(i-1,j)$ and south neighbour $(i,j-1)$ already hold level $n+1$ values.<br>
-(b) No: it mixes levels $n$ and $n+1$ (a Gauss–Seidel-type iteration), which is a different scheme, and the result depends on the visiting order.<br>
-(c) In parallel, processes update their parts concurrently in no defined global order, so an order-dependent update would give results depending on the decomposition and on timing — not reproducible and not equal to the serial result. With two time levels every new value depends only on level $n$, so any order (and any decomposition) gives bit-identical results — which we verify with <code>cmp</code>.</p>
-
-<h3>Task 8.2 (Surface-to-volume)</h3>
-<p>(a) Strips ($N/P$ rows each): a typical process sends 2 rows = $2N$ numbers and receives $2N$, in 2 messages sent (+2 received).<br>
-(b) Blocks ($\sqrt P\times\sqrt P$, side $N/\sqrt P$): sends $4N/\sqrt P$ numbers, receives $4N/\sqrt P$, in 4 messages sent (+4 received).<br>
-(c) Neighbour exchanges are pairwise and simultaneous, so per step
-$$T_{\text{strips}}=2\,(t_s+N\,t_w),\qquad T_{\text{blocks}}=4\left(t_s+\frac{N}{\sqrt P}t_w\right).$$
-Small $t_s$: blocks win when $4N/\sqrt P<2N$, i.e. $P>4$ (less data). Very large $t_s$: strips win (2 messages instead of 4); blocks only win when $\frac{2N t_w}{\sqrt P}(\sqrt P-2)>2t_s$, i.e. for large $N$.<br>
-(d) With $t_c$ the time per node update: $\displaystyle\frac{T_{\text{comm}}}{T_{\text{comp}}}=\frac{2(t_s+Nt_w)}{(N^2/P)\,t_c}=\frac{2P\,t_s}{N^2t_c}+\frac{2P\,t_w}{N\,t_c}$. For fixed $P$ it decreases as $N$ grows (latency part like $1/N^2$, bandwidth part like $1/N$). Communication is a perimeter, computation an area: parallelism over a slow network (large $t_s$, $t_w$) only pays off for large grids, where the computation per step outweighs the message costs.</p>
 </body>
 </html>
